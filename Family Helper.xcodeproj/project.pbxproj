@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		307213E12F3CB41300AC2972 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 307213E02F3CB41300AC2972 /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		307213872F3C9F5C00AC2972 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +31,8 @@
 		307213792F3C9F5B00AC2972 /* Family Helper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Family Helper.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		307213862F3C9F5C00AC2972 /* Family HelperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Family HelperTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		307213902F3C9F5C00AC2972 /* Family HelperUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Family HelperUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		307213D92F3CB2CF00AC2972 /* Family Helper.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Family Helper.xcodeproj"; sourceTree = SOURCE_ROOT; };
+		307213E02F3CB41300AC2972 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +81,8 @@
 		307213702F3C9F5A00AC2972 = {
 			isa = PBXGroup;
 			children = (
+				307213E02F3CB41300AC2972 /* Localizable.xcstrings */,
+				307213D92F3CB2CF00AC2972 /* Family Helper.xcodeproj */,
 				3072137B2F3C9F5B00AC2972 /* Family Helper */,
 				307213892F3C9F5C00AC2972 /* Family HelperTests */,
 				307213932F3C9F5C00AC2972 /* Family HelperUITests */,
@@ -187,11 +195,12 @@
 				};
 			};
 			buildConfigurationList = 307213742F3C9F5A00AC2972 /* Build configuration list for PBXProject "Family Helper" */;
-			developmentRegion = en;
+			developmentRegion = ru;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				ru,
 			);
 			mainGroup = 307213702F3C9F5A00AC2972;
 			minimizedProjectReferenceProxies = 1;
@@ -212,6 +221,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				307213E12F3CB41300AC2972 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -329,6 +339,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -386,6 +397,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -400,6 +412,7 @@
 				DEVELOPMENT_TEAM = Z55H4RZQF3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "For QR scanning";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -432,6 +445,7 @@
 				DEVELOPMENT_TEAM = Z55H4RZQF3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "For QR scanning";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

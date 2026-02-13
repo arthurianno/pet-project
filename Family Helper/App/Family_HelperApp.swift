@@ -6,12 +6,13 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct Family_HelperApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
-        }
+            RootView()
+        }.modelContainer(for: [BudgetSettings.self, Expense.self])
     }
 }

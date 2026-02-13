@@ -1,0 +1,12 @@
+//
+//  AppFlowState.swift
+//  Family Helper
+//
+//  Created by Codex on 11.02.26.
+//
+
+import Foundation
+
+enum AppFlowState {
+    static let forceOnboardingKey = "familyhelper.forceOnboarding"
+}

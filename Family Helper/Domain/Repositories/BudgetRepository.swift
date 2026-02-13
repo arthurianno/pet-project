@@ -1,0 +1,16 @@
+//
+//  BudgetRepository.swift
+//  Family Helper
+//
+//  Created by Codex on 11.02.26.
+//
+
+import Foundation
+
+protocol BudgetRepository {
+    func ensureSettingsExists() throws
+    func updateMonthlyBudget(_ value: Double, monthStart: Date) throws
+    func resetMonthStartToCurrentMonth() throws
+    func addExpense(amount: Double, date: Date, category: String, note: String?) throws
+    func delete(expenses: [Expense]) throws
+}
