@@ -100,6 +100,11 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		307214F22F3F0E3300AC2972 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -207,6 +212,12 @@
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3072137A2F3C9F5B00AC2972 /* Products */;
 			projectDirPath = "";
+			projectReferences = (
+				{
+					ProductGroup = 307214F22F3F0E3300AC2972 /* Products */;
+					ProjectRef = 307213D92F3CB2CF00AC2972 /* Family Helper.xcodeproj */;
+				},
+			);
 			projectRoot = "";
 			targets = (
 				307213782F3C9F5A00AC2972 /* Family Helper */,
