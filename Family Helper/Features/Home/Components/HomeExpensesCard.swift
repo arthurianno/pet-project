@@ -56,12 +56,21 @@ struct HomeExpensesCard: View {
                     .foregroundStyle(.secondary)
             }
             
-            Spacer()
+            Spacer(minLength: DS.Spacing.sm)
             
-            Text(CurrencyFormatterService.string(from: expense.amount, code: currencyCode))
-                .font(.headline)
+            VStack(alignment: .trailing, spacing: DS.Spacing.xxs) {
+                Text(CurrencyFormatterService.string(from: expense.amount, code: currencyCode))
+                    .font(.headline.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
         }
-        .padding(.vertical, DS.Spacing.xxs)
+        .padding(.vertical, DS.Spacing.xs)
     }
 }
 
@@ -99,4 +108,3 @@ struct HomeExpensesCard: View {
         )
     })()
 }
-

@@ -2,12 +2,9 @@ import SwiftUI
 
 struct HomeWeeklyMiniChart: View {
     let points: [HomeDailySpendPoint]
-    let monthExpenses: [Expense]
-    let monthStart: Date
-    let monthEnd: Date
-    let monthBudget: Double
     let currencyCode: String
     let animateEntrance: Bool
+    let onOpenAdvancedChart: () -> Void
 
     var body: some View {
         let maxAmount = max(points.map(\.amount).max() ?? 0, 1)
@@ -28,12 +25,8 @@ struct HomeWeeklyMiniChart: View {
             ChartView(
                 points: points,
                 maxAmount: maxAmount,
-                monthExpenses: monthExpenses,
-                monthStart: monthStart,
-                monthEnd: monthEnd,
-                monthBudget: monthBudget,
-                currencyCode: currencyCode,
-                animateEntrance: animateEntrance
+                animateEntrance: animateEntrance,
+                onOpenAdvancedChart: onOpenAdvancedChart
             )
         }
         .padding(DS.Spacing.md)

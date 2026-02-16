@@ -1,35 +1,42 @@
 import SwiftUI
 
 struct HomeExpensesList: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let summary: BudgetSummary
     let currencyCode: String
     let onDeleteExpenses: ([Expense]) -> Void
-   
-    @State private var selectedExpense: Expense?
+    let onOpenExpense: (Expense) -> Void
 
     var body: some View {
-        List {
-            Section("This month") {
-                ForEach(summary.monthExpenses) { expense in
-                    HomeExpensesCard(expense: expense, isScannedReceipt: isScannedReceipt, trimmed: trimmed , currencyCode: currencyCode)
-                        .onTapGesture{
-                            selectedExpense = expense
-                        }
+        Group {
+            if summary.monthExpenses.isEmpty {
+                Section("This month") {
+                    Text("No expenses this month")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 }
-                .onDelete { idx in
-                    let toDelete = idx.map { summary.monthExpenses[$0] }
-                    onDeleteExpenses(toDelete)
+            } else {
+                ForEach(groupedExpenses, id: \.group.id) { grouped in
+                    Section {
+                        ForEach(grouped.expenses) { expense in
+                            expenseRow(expense)
+                        }
+                        .onDelete { idx in
+                            let toDelete = idx.map { grouped.expenses[$0] }
+                            onDeleteExpenses(toDelete)
+                        }
+                    } header: {
+                        Text(grouped.group.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)
+                    }
                 }
             }
         }
-        .fullScreenCover(item: $selectedExpense) { expense in
-            DetailHomeExpenseItemView(
-                expense: expense,
-                currencyCode: currencyCode
-            )
-        }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
     }
 
     private func trimmed(_ value: String?) -> String? {
@@ -41,6 +48,90 @@ struct HomeExpensesList: View {
     private func isScannedReceipt(_ expense: Expense) -> Bool {
         guard let note = trimmed(expense.note)?.lowercased() else { return false }
         return note.contains("scanned receipt")
+    }
+
+    private var groupedExpenses: [(group: MonthExpenseGroup, expenses: [Expense])] {
+        var today: [Expense] = []
+        var yesterday: [Expense] = []
+        var earlier: [Expense] = []
+
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Date())
+        let yesterdayStart = calendar.date(byAdding: .day, value: -1, to: todayStart) ?? todayStart
+
+        for expense in summary.monthExpenses {
+            let expenseDay = calendar.startOfDay(for: expense.date)
+
+            if expenseDay >= todayStart {
+                today.append(expense)
+            } else if expenseDay >= yesterdayStart {
+                yesterday.append(expense)
+            } else {
+                earlier.append(expense)
+            }
+        }
+
+        return [
+            (.today, today),
+            (.yesterday, yesterday),
+            (.earlierThisMonth, earlier)
+        ].filter { !$0.expenses.isEmpty }
+    }
+
+    @ViewBuilder
+    private func expenseRow(_ expense: Expense) -> some View {
+        HomeExpensesCard(
+            expense: expense,
+            isScannedReceipt: isScannedReceipt,
+            trimmed: trimmed,
+            currencyCode: currencyCode
+        )
+        .padding(.horizontal, DS.Spacing.md)
+        .padding(.vertical, DS.Spacing.sm)
+        .background(
+            RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
+                .strokeBorder(
+                    .primary.opacity(DSSurface.cardStrokeOpacity(for: colorScheme)),
+                    lineWidth: 1
+                )
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onOpenExpense(expense)
+        }
+        .listRowInsets(
+            EdgeInsets(
+                top: DS.Spacing.xs,
+                leading: DS.Spacing.section,
+                bottom: DS.Spacing.xs,
+                trailing: DS.Spacing.section
+            )
+        )
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+}
+
+private enum MonthExpenseGroup: String, CaseIterable, Identifiable {
+    case today = "Today"
+    case yesterday = "Yesterday"
+    case earlierThisMonth = "Earlier this month"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .today:
+            return String(localized: "Today")
+        case .yesterday:
+            return String(localized: "Yesterday")
+        case .earlierThisMonth:
+            return String(localized: "Earlier this month")
+        }
     }
 }
 
@@ -73,6 +164,7 @@ struct HomeExpensesList: View {
     return HomeExpensesList(
         summary: summary,
         currencyCode: settings.currencyCode,
-        onDeleteExpenses: { _ in }
+        onDeleteExpenses: { _ in },
+        onOpenExpense: { _ in }
     )
 }

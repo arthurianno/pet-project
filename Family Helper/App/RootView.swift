@@ -14,16 +14,16 @@ struct RootView: View {
     @AppStorage(AppFlowState.forceOnboardingKey) private var forceOnboarding = false
     @StateObject private var coordinator = AppCoordinator()
 
-    private var container: AppContainer {
-        AppContainer(modelContext: modelContext)
-    }
-
     private var hasBudget: Bool {
         guard let settings = budgetSettings.first else { return false }
         return settings.monthlyBudget > 0
     }
 
     var body: some View {
+        let dependencies = AppDependencies(
+            container: AppContainer(modelContext: modelContext)
+        )
+
         NavigationStack(path: $coordinator.path) {
             Group {
                 switch coordinator.rootScreen {
@@ -42,8 +42,9 @@ struct RootView: View {
                 )
             }
         }
+        .environment(\.appDependencies, dependencies)
         .onAppear {
-            container.budgetUseCases.ensureSettingsExists()
+            dependencies.budgetUseCases.ensureSettingsExists()
             coordinator.bootstrap(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
         }
         .onChange(of: forceOnboarding) { _, newValue in

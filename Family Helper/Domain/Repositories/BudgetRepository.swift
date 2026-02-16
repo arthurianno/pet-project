@@ -13,4 +13,5 @@ protocol BudgetRepository {
     func resetMonthStartToCurrentMonth() throws
     func addExpense(amount: Double, date: Date, category: String, note: String?) throws
     func delete(expenses: [Expense]) throws
+    func fetchCurrentMonthExpenses() throws -> [Expense]
 }

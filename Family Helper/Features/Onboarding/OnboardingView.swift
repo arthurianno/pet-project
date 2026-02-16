@@ -10,16 +10,12 @@ import SwiftUI
 import SwiftData
 
 struct OnboardingView: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.appDependencies) private var dependencies
     @Query private var settings: [BudgetSettings]
 
     @State private var budgetText: String = ""
 
     private let quickBudgetPresets = [500, 1000, 2000, 3000]
-
-    private var container: AppContainer {
-        AppContainer(modelContext: modelContext)
-    }
 
     private var parsedBudget: Double? {
         let cleaned = budgetText.replacingOccurrences(of: ",", with: ".")
@@ -69,7 +65,7 @@ struct OnboardingView: View {
 
     private func saveBudgetIfValid() {
         guard let parsedBudget, parsedBudget > 0 else { return }
-        container.budgetUseCases.saveMonthlyBudget(parsedBudget)
+        dependencies.budgetUseCases.saveMonthlyBudget(parsedBudget)
     }
 }
 

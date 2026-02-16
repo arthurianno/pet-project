@@ -23,6 +23,17 @@ struct SwiftDataBudgetRepository: BudgetRepository {
             try modelContext.save()
         }
     }
+    
+    func fetchCurrentMonthExpenses() throws -> [Expense] {
+        let settings = try settingsOrCreate()
+        let monthStart = settings.monthStart
+        let monthEnd = calendar.date(byAdding: .month, value: 1, to: monthStart) ?? Date()
+        let descriptor = FetchDescriptor<Expense>(
+            predicate: #Predicate { $0.date >= monthStart && $0.date < monthEnd },
+            sortBy: [SortDescriptor(\Expense.date, order: .reverse)]
+        )
+        return try modelContext.fetch(descriptor)
+    }
 
     func updateMonthlyBudget(_ value: Double, monthStart: Date) throws {
         let settings = try settingsOrCreate()

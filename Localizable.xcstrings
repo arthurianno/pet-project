@@ -91,6 +91,22 @@
         }
       }
     },
+    "Adjust" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировать"
+          }
+        }
+      }
+    },
     "Advanced chart" : {
       "localizations" : {
         "en" : {
@@ -107,6 +123,22 @@
         }
       }
     },
+    "After %lld days: %@ / day" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %lld days: %@ / day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После %lld дней: %@ в день"
+          }
+        }
+      }
+    },
     "Amount" : {
       "localizations" : {
         "en" : {
@@ -119,6 +151,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сумма"
+          }
+        }
+      }
+    },
+    "Anti-crisis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-crisis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антикризис"
+          }
+        }
+      }
+    },
+    "Anti-crisis active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-crisis active"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антикризис активен"
+          }
+        }
+      }
+    },
+    "Anti-crisis mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-crisis mode"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим антикризиса"
+          }
+        }
+      }
+    },
+    "Anti-crisis: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-crisis: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антикризис: %@"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить"
           }
         }
       }
@@ -237,6 +349,38 @@
         }
       }
     },
+    "Choose how to recover your overspend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how to recover your overspend"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, как компенсировать перерасход"
+          }
+        }
+      }
+    },
+    "Choose scenario" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose scenario"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать сценарий"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "en" : {
@@ -249,6 +393,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрыть"
+          }
+        }
+      }
+    },
+    "Combo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комбо"
           }
         }
       }
@@ -298,6 +458,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Валюта: %@"
+          }
+        }
+      }
+    },
+    "Current daily limit: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current daily limit: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий дневной лимит: %@"
           }
         }
       }
@@ -367,6 +543,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кафе и рестораны"
+          }
+        }
+      }
+    },
+    "Disable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить"
+          }
+        }
+      }
+    },
+    "Disable anti-crisis mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable anti-crisis mode"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить антикризис"
           }
         }
       }
@@ -748,6 +956,9 @@
           }
         }
       }
+    },
+    "No expenses this month" : {
+
     },
     "No product list in saved data." : {
       "localizations" : {
@@ -1139,6 +1350,38 @@
         }
       }
     },
+    "Recover overspend and create a safety reserve." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recover overspend and create a safety reserve."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть перерасход и создать резерв."
+          }
+        }
+      }
+    },
+    "Recover overspend over the next 7 days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recover overspend over the next 7 days."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть перерасход за ближайшие 7 дней."
+          }
+        }
+      }
+    },
     "Remaining" : {
       "localizations" : {
         "en" : {
@@ -1167,6 +1410,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось в этом месяце: %@\nДней осталось: %lld"
+          }
+        }
+      }
+    },
+    "Reserve target: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve target: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная цель: %@"
           }
         }
       }
@@ -1285,6 +1544,22 @@
         }
       }
     },
+    "Soft" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мягко"
+          }
+        }
+      }
+    },
     "Spending" : {
       "localizations" : {
         "en" : {
@@ -1313,6 +1588,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потрачено"
+          }
+        }
+      }
+    },
+    "Spread overspend across the remaining month." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spread overspend across the remaining month."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределить перерасход на оставшиеся дни месяца."
+          }
+        }
+      }
+    },
+    "Strict" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strict"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строго"
           }
         }
       }
@@ -1366,6 +1673,22 @@
         }
       }
     },
+    "Today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        }
+      }
+    },
     "Today you can spend" : {
       "localizations" : {
         "en" : {
@@ -1378,6 +1701,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня можно потратить"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера"
+          }
+        }
+      }
+    },
+    "Earlier this month" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ранее в этом месяце"
           }
         }
       }
@@ -1523,6 +1878,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Контролируйте траты"
+          }
+        }
+      }
+    },
+    "You are over today's limit by %@. Pick an automatic recovery scenario." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are over today's limit by %@. Pick an automatic recovery scenario."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы превысили дневной лимит на %@. Выберите автоматический сценарий восстановления."
           }
         }
       }

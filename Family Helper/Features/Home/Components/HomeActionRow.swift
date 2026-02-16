@@ -2,9 +2,7 @@ import SwiftUI
 
 struct HomeActionRow: View {
     let onAddExpense: () -> Void
-    let onScanPayload: (String) -> Void
-    @State private var isScanReceiptPresented = false
-    
+    let onScanReceipt: () -> Void
     
     var body: some View {
         VStack(spacing: DS.Spacing.md) {
@@ -18,24 +16,13 @@ struct HomeActionRow: View {
                 .buttonStyle(.borderedProminent)
             }
 
-            Button(action: { isScanReceiptPresented.toggle() }) {
+            Button(action: onScanReceipt) {
                 Text("Scan receipt")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, DS.Spacing.md)
             }
             .buttonStyle(.bordered)
-            .sheet(isPresented: $isScanReceiptPresented) {
-                ScannerSheetView(onResult: { payload in
-                    onScanPayload(payload)
-                })
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(28)
-                .presentationBackground(.ultraThinMaterial)
-            }
-            .interactiveDismissDisabled(true)
-
         }
     }
 }
@@ -43,6 +30,6 @@ struct HomeActionRow: View {
 #Preview {
     HomeActionRow(
         onAddExpense: {},
-        onScanPayload: {_ in}
+        onScanReceipt: {}
     )
 }

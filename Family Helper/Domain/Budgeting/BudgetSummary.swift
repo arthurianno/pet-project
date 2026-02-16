@@ -2,7 +2,7 @@
 //  BudgetSummary.swift
 //  Family Helper
 //
-//  Created by Codex on 11.02.26.
+//  Created by Arthur on 11.02.26.
 //
 
 import Foundation

@@ -4,18 +4,23 @@ struct HomeHeaderCard: View {
     @Environment(\.colorScheme) private var colorScheme
 
     let summary: BudgetSummary
+    let displayedTodayLimit: Double
+    let displayedDailyBalance: Double
+    let isOverDailyNow: Bool
+    let crisisModeTitle: String?
     let usagePercent: Int
     let cappedUsage: Double
     let weekPoints: [HomeDailySpendPoint]
     let monthlyBudget: Double
     let currencyCode: String
     let animateEntrance: Bool
+    let onOpenAdvancedChart: () -> Void
 
     var body: some View {
         VStack(spacing: DS.Spacing.xl) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                    if summary.isOverDaily {
+                    if isOverDailyNow {
                         Text("Daily target exceeded")
                             .font(.headline)
                             .foregroundStyle(.red)
@@ -25,37 +30,56 @@ struct HomeHeaderCard: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    if summary.isOverDaily {
+                    if isOverDailyNow {
                         HStack(spacing: 0) {
                             Text("-")
-                            AnimatedCurrencyText(value: abs(summary.dailyBalance), code: currencyCode)
+                            AnimatedCurrencyText(value: abs(displayedDailyBalance), code: currencyCode)
                         }
                         .font(.system(size: DS.Typography.dailyAmount, weight: .bold, design: .rounded))
                         .foregroundStyle(.red)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.58)
+                        .allowsTightening(true)
                         .monospacedDigit()
-                        .animation(DS.Motion.valueStrongChange, value: summary.dailyBalance)
+                        .animation(DS.Motion.valueStrongChange, value: displayedDailyBalance)
                     } else {
-                        AnimatedCurrencyText(value: summary.todayLimit, code: currencyCode)
+                        AnimatedCurrencyText(value: displayedTodayLimit, code: currencyCode)
                             .font(.system(size: DS.Typography.dailyAmount, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.58)
+                            .allowsTightening(true)
                             .monospacedDigit()
-                            .animation(DS.Motion.valueStrongChange, value: summary.todayLimit)
+                            .animation(DS.Motion.valueStrongChange, value: displayedTodayLimit)
                     }
                 }
+                .layoutPriority(1)
 
                 Spacer()
 
-                Text(summary.isOverMonth ? "Overspent" : "On track")
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, DS.Spacing.md)
-                    .padding(.vertical, DS.Spacing.xs)
-                    .background(
-                        summary.isOverMonth
-                        ? Color.red.opacity(0.18)
-                        : Color.green.opacity(0.18),
-                        in: Capsule()
-                    )
-                    .foregroundStyle(summary.isOverMonth ? .red : .green)
+                VStack(alignment: .trailing, spacing: DS.Spacing.xs) {
+                    Text(summary.isOverMonth ? "Overspent" : "On track")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, DS.Spacing.md)
+                        .padding(.vertical, DS.Spacing.xs)
+                        .background(
+                            summary.isOverMonth
+                            ? Color.red.opacity(0.18)
+                            : Color.green.opacity(0.18),
+                            in: Capsule()
+                        )
+                        .foregroundStyle(summary.isOverMonth ? .red : .green)
+
+                    if let crisisModeTitle {
+                        Text("Anti-crisis: \(crisisModeTitle)")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, DS.Spacing.sm)
+                            .padding(.vertical, DS.Spacing.xs)
+                            .background(Color.accentColor.opacity(0.14), in: Capsule())
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
+                .fixedSize(horizontal: true, vertical: false)
             }
 
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
@@ -77,12 +101,9 @@ struct HomeHeaderCard: View {
 
             HomeWeeklyMiniChart(
                 points: weekPoints,
-                monthExpenses: summary.monthExpenses,
-                monthStart: summary.monthStart,
-                monthEnd: summary.monthEnd,
-                monthBudget: monthlyBudget,
                 currencyCode: currencyCode,
-                animateEntrance: animateEntrance
+                animateEntrance: animateEntrance,
+                onOpenAdvancedChart: onOpenAdvancedChart
             )
 
             if summary.isOverMonth {

@@ -13,13 +13,8 @@ struct ChartView: View {
     
     let points: [HomeDailySpendPoint]
     let maxAmount: Double
-    let monthExpenses: [Expense]
-    let monthStart: Date
-    let monthEnd: Date
-    let monthBudget: Double
-    let currencyCode: String
     let animateEntrance: Bool
-    @State private var showAdvancedChart = false
+    let onOpenAdvancedChart: () -> Void
     
     var body: some View {
         HStack(alignment: .bottom, spacing: DS.Spacing.xs) {
@@ -53,21 +48,6 @@ struct ChartView: View {
         }
         .frame(height: DS.Size.miniChartHeight, alignment: .bottom)
         .contentShape(Rectangle())
-        .onTapGesture { showAdvancedChart = true }
-        .sheet(isPresented: $showAdvancedChart) {
-            AdvancedChartView(
-                monthExpenses: monthExpenses,
-                monthStart: monthStart,
-                monthEnd: monthEnd,
-                monthBudget: monthBudget,
-                currencyCode: currencyCode
-            )
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-            .presentationCornerRadius(28)
-            .presentationBackground(.ultraThinMaterial)
-        }
-        
-            
+        .onTapGesture(perform: onOpenAdvancedChart)
     }
 }

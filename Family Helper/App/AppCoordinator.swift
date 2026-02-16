@@ -19,29 +19,15 @@ final class AppCoordinator: ObservableObject {
     @Published var path = NavigationPath()
 
     func bootstrap(hasBudget: Bool, forceOnboarding: Bool) {
-        rootScreen = resolveRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
+        syncRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
     }
 
     func handleForceOnboardingChanged(_ forceOnboarding: Bool, hasBudget: Bool) {
-        if forceOnboarding {
-            showOnboarding()
-            return
-        }
-
-        if hasBudget {
-            showHome()
-        }
+        syncRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
     }
 
     func handleBudgetAvailabilityChanged(_ hasBudget: Bool, forceOnboarding: Bool) {
-        if !hasBudget {
-            showOnboarding()
-            return
-        }
-
-        if forceOnboarding {
-            showOnboarding()
-        }
+        syncRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
     }
 
     func showHomeIfPossible(hasBudget: Bool) {
@@ -54,13 +40,11 @@ final class AppCoordinator: ObservableObject {
     }
 
     func showOnboarding() {
-        rootScreen = .onboarding
-        path = NavigationPath()
+        setRootScreen(.onboarding)
     }
 
     private func showHome() {
-        rootScreen = .home
-        path = NavigationPath()
+        setRootScreen(.home)
     }
 
     private func resolveRootScreen(hasBudget: Bool, forceOnboarding: Bool) -> RootScreen {
@@ -69,5 +53,14 @@ final class AppCoordinator: ObservableObject {
         }
 
         return .home
+    }
+
+    private func syncRootScreen(hasBudget: Bool, forceOnboarding: Bool) {
+        setRootScreen(resolveRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding))
+    }
+
+    private func setRootScreen(_ target: RootScreen) {
+        rootScreen = target
+        path = NavigationPath()
     }
 }

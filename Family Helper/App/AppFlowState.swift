@@ -9,4 +9,5 @@ import Foundation
 
 enum AppFlowState {
     static let forceOnboardingKey = "familyhelper.forceOnboarding"
+    static let crisisPlanKey = "familyhelper.crisisPlan"
 }
