@@ -13,10 +13,8 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var settings: [BudgetSettings]
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
-    @AppStorage(AppFlowState.forceOnboardingKey) private var forceOnboarding = false
 
     @State private var showAdd = false
-    @State private var showRecalculateDialog = false
     @State private var animateEntrance = false
     @State private var showRemoteBlockAlert = false
     @State private var remoteBlockReason: RemoteReceiptBlockReason?
@@ -26,26 +24,12 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            content
-        }
+        content
         .onAppear {
             container.budgetUseCases.ensureSettingsExists()
             if !animateEntrance {
                 animateEntrance = true
             }
-        }
-        .confirmationDialog(
-            "Open monthly setup?",
-            isPresented: $showRecalculateDialog,
-            titleVisibility: .visible
-        ) {
-            Button("Open setup") {
-                forceOnboarding = true
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You can update monthly budget and restart month calculations.")
         }
         .alert("Receipt details limited", isPresented: $showRemoteBlockAlert) {
             Button("Close", role: .cancel) {}
@@ -81,6 +65,7 @@ struct HomeView: View {
                     usagePercent: usagePercent,
                     cappedUsage: cappedUsage,
                     weekPoints: weekPoints,
+                    monthlyBudget: monthlyBudget,
                     currencyCode: settings.currencyCode,
                     animateEntrance: animateEntrance
                 )
@@ -90,9 +75,7 @@ struct HomeView: View {
                     .modifier(EntranceAnimationModifier(isVisible: animateEntrance, delay: 0.12, yOffset: 14))
 
                 HomeActionRow(
-                    monthStart: settings.monthStart,
                     onAddExpense: { showAdd = true },
-                    onResetMonth: { container.budgetUseCases.resetCurrentMonth() },
                     onScanPayload: handleScannedPayload
                 )
                 .modifier(EntranceAnimationModifier(isVisible: animateEntrance, delay: 0.18, yOffset: 10))
@@ -109,13 +92,6 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddExpenseView(currencyCode: settings.currencyCode)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Recalculate") {
-                    showRecalculateDialog = true
-                }
-            }
         }
     }
 

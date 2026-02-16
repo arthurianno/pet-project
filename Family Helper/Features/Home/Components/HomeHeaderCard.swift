@@ -7,6 +7,7 @@ struct HomeHeaderCard: View {
     let usagePercent: Int
     let cappedUsage: Double
     let weekPoints: [HomeDailySpendPoint]
+    let monthlyBudget: Double
     let currencyCode: String
     let animateEntrance: Bool
 
@@ -74,7 +75,15 @@ struct HomeHeaderCard: View {
                     .animation(DS.Motion.progressChange, value: cappedUsage)
             }
 
-            HomeWeeklyMiniChart(points: weekPoints, currencyCode: currencyCode, animateEntrance: animateEntrance)
+            HomeWeeklyMiniChart(
+                points: weekPoints,
+                monthExpenses: summary.monthExpenses,
+                monthStart: summary.monthStart,
+                monthEnd: summary.monthEnd,
+                monthBudget: monthlyBudget,
+                currencyCode: currencyCode,
+                animateEntrance: animateEntrance
+            )
 
             if summary.isOverMonth {
                 Text("Over monthly budget by \(CurrencyFormatterService.string(from: abs(summary.rawMonthRemaining), code: currencyCode))")

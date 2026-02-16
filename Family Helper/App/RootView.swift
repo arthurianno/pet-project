@@ -12,27 +12,56 @@ struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var budgetSettings: [BudgetSettings]
     @AppStorage(AppFlowState.forceOnboardingKey) private var forceOnboarding = false
+    @StateObject private var coordinator = AppCoordinator()
 
     private var container: AppContainer {
         AppContainer(modelContext: modelContext)
     }
 
+    private var hasBudget: Bool {
+        guard let settings = budgetSettings.first else { return false }
+        return settings.monthlyBudget > 0
+    }
+
     var body: some View {
-        Group {
-            if shouldShowHome {
-                HomeView()
-            } else {
-                OnboardingView()
+        NavigationStack(path: $coordinator.path) {
+            Group {
+                switch coordinator.rootScreen {
+                case .home:
+                    HomeView()
+                case .onboarding:
+                    OnboardingView()
+                }
+            }
+            .toolbar {
+                NavToolBar(
+                    selectedScreen: coordinator.rootScreen,
+                    hasBudget: hasBudget,
+                    onTapHome: openHome,
+                    onTapSetup: openSetup
+                )
             }
         }
         .onAppear {
             container.budgetUseCases.ensureSettingsExists()
+            coordinator.bootstrap(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
+        }
+        .onChange(of: forceOnboarding) { _, newValue in
+            coordinator.handleForceOnboardingChanged(newValue, hasBudget: hasBudget)
+        }
+        .onChange(of: hasBudget) { _, newValue in
+            coordinator.handleBudgetAvailabilityChanged(newValue, forceOnboarding: forceOnboarding)
         }
     }
 
-    private var shouldShowHome: Bool {
-        guard let settings = budgetSettings.first else { return false }
-        return settings.monthlyBudget > 0 && !forceOnboarding
+    private func openHome() {
+        forceOnboarding = false
+        coordinator.showHomeIfPossible(hasBudget: hasBudget)
+    }
+
+    private func openSetup() {
+        forceOnboarding = true
+        coordinator.showOnboarding()
     }
 }
 

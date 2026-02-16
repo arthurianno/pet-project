@@ -1,9 +1,7 @@
 import SwiftUI
 
 struct HomeActionRow: View {
-    let monthStart: Date
     let onAddExpense: () -> Void
-    let onResetMonth: () -> Void
     let onScanPayload: (String) -> Void
     @State private var isScanReceiptPresented = false
     
@@ -40,21 +38,11 @@ struct HomeActionRow: View {
 
         }
     }
-
-    private func startOfCurrentMonth() -> Date {
-        Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date()
-    }
-
-    private func normalizedMonthStart(_ date: Date) -> Date {
-        Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: date)) ?? date
-    }
 }
 
 #Preview {
     HomeActionRow(
-        monthStart: Date(),
         onAddExpense: {},
-        onResetMonth: {},
         onScanPayload: {_ in}
     )
 }
