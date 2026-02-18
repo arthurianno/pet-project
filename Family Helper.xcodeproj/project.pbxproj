@@ -423,7 +423,7 @@
 				DEVELOPMENT_TEAM = Z55H4RZQF3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "For QR scanning";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Для сканирования Qr-кодов на чеках";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -456,7 +456,7 @@
 				DEVELOPMENT_TEAM = Z55H4RZQF3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "For QR scanning";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Для сканирования Qr-кодов на чеках";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

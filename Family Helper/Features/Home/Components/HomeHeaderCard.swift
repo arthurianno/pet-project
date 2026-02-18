@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeHeaderCard: View {
     @Environment(\.colorScheme) private var colorScheme
+    @State private var showCalculationInfo = false
 
     let summary: BudgetSummary
     let displayedTodayLimit: Double
@@ -20,20 +21,14 @@ struct HomeHeaderCard: View {
         VStack(spacing: DS.Spacing.xl) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                    if isOverDailyNow {
-                        Text("Daily target exceeded")
-                            .font(.headline)
-                            .foregroundStyle(.red)
-                    } else {
-                        Text("Today you can spend")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Remaining this month")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
 
-                    if isOverDailyNow {
+                    if summary.rawMonthRemaining < 0 {
                         HStack(spacing: 0) {
                             Text("-")
-                            AnimatedCurrencyText(value: abs(displayedDailyBalance), code: currencyCode)
+                            AnimatedCurrencyText(value: abs(summary.rawMonthRemaining), code: currencyCode)
                         }
                         .font(.system(size: DS.Typography.dailyAmount, weight: .bold, design: .rounded))
                         .foregroundStyle(.red)
@@ -41,16 +36,16 @@ struct HomeHeaderCard: View {
                         .minimumScaleFactor(0.58)
                         .allowsTightening(true)
                         .monospacedDigit()
-                        .animation(DS.Motion.valueStrongChange, value: displayedDailyBalance)
+                        .animation(DS.Motion.valueStrongChange, value: summary.rawMonthRemaining)
                     } else {
-                        AnimatedCurrencyText(value: displayedTodayLimit, code: currencyCode)
+                        AnimatedCurrencyText(value: summary.rawMonthRemaining, code: currencyCode)
                             .font(.system(size: DS.Typography.dailyAmount, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.58)
                             .allowsTightening(true)
                             .monospacedDigit()
-                            .animation(DS.Motion.valueStrongChange, value: displayedTodayLimit)
+                            .animation(DS.Motion.valueStrongChange, value: summary.rawMonthRemaining)
                     }
                 }
                 .layoutPriority(1)
@@ -82,6 +77,8 @@ struct HomeHeaderCard: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
 
+            dailyLimitRow
+
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 HStack {
                     Text("This month used")
@@ -111,7 +108,7 @@ struct HomeHeaderCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.red)
             } else {
-                Text("Remaining this month: \(CurrencyFormatterService.string(from: summary.rawMonthRemaining, code: currencyCode))\nDays left: \(summary.daysRemaining)")
+                Text("Days left: \(summary.daysRemaining)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -124,5 +121,62 @@ struct HomeHeaderCard: View {
                 .strokeBorder(.primary.opacity(DSSurface.cardStrokeOpacity(for: colorScheme)), lineWidth: 1)
         )
         .shadow(color: DSSurface.cardShadowColor(for: colorScheme), radius: DS.Shadow.cardRadius, x: 0, y: DS.Shadow.cardY)
+        .alert("How it is calculated", isPresented: $showCalculationInfo) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(
+                String(
+                    localized: "Remaining this month = monthly budget - total expenses this month.\nDaily limit today = remaining this month / days left.\nIf anti-crisis mode is active, daily limit may be replaced by the selected scenario."
+                )
+            )
+        }
+    }
+
+    private var dailyLimitRow: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+            HStack(spacing: DS.Spacing.xs) {
+                Text("Daily limit today")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                Button {
+                    showCalculationInfo = true
+                } label: {
+                    Image(systemName: "questionmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                AnimatedCurrencyText(value: displayedTodayLimit, code: currencyCode)
+                    .font(.subheadline.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+            }
+
+            if isOverDailyNow {
+                Text(
+                    String.localizedStringWithFormat(
+                        String(localized: "Exceeded today by %@"),
+                        CurrencyFormatterService.string(from: abs(displayedDailyBalance), code: currencyCode)
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(.red)
+            } else {
+                Text(
+                    String.localizedStringWithFormat(
+                        String(localized: "Left today: %@"),
+                        CurrencyFormatterService.string(from: displayedDailyBalance, code: currencyCode)
+                    )
+                )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(DS.Spacing.md)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
     }
 }

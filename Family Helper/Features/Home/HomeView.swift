@@ -63,6 +63,13 @@ struct HomeView: View {
         let cappedUsage = min(max(usageRatio, 0), 1)
         let usagePercent = Int((usageRatio * 100).rounded())
         let weekPoints = HomeChartPointsBuilder.last7Days(from: summary.monthExpenses)
+        let overdraftShield = OverdraftShieldPlanner.build(
+            summary: summary,
+            monthlyBudget: monthlyBudget,
+            currentDailyLimit: activePlan?.effectiveDailyLimit()
+        )
+        let shouldShowOverdraftShield = overdraftShield?.hasAlert == true
+            || (overdraftShield?.requiredDailyCut ?? 0) > 0.01
 
         return ZStack {
             HomeBackgroundView()
@@ -117,8 +124,28 @@ struct HomeView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-                HomeStatsRow(summary: summary, monthlyBudget: monthlyBudget, currencyCode: settings.currencyCode)
+                if shouldShowOverdraftShield, let overdraftShield {
+                    HomeOverdraftShieldCard(
+                        snapshot: overdraftShield,
+                        currencyCode: settings.currencyCode,
+                        onOpenAdvancedChart: {
+                            presentAdvancedChartIfPossible(
+                                monthExpenses: summary.monthExpenses,
+                                monthStart: summary.monthStart,
+                                monthEnd: summary.monthEnd,
+                                monthBudget: monthlyBudget,
+                                currencyCode: settings.currencyCode
+                            )
+                        }
+                    )
                     .modifier(EntranceAnimationModifier(isVisible: animateEntrance, delay: 0.12, yOffset: 14))
+                    .listRowInsets(EdgeInsets(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.xs, trailing: DS.Spacing.section))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+
+                HomeStatsRow(summary: summary, monthlyBudget: monthlyBudget, currencyCode: settings.currencyCode)
+                    .modifier(EntranceAnimationModifier(isVisible: animateEntrance, delay: 0.15, yOffset: 14))
                     .listRowInsets(EdgeInsets(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.xs, trailing: DS.Spacing.section))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -129,7 +156,7 @@ struct HomeView: View {
                     },
                     onScanReceipt: presentScanReceiptIfPossible
                 )
-                .modifier(EntranceAnimationModifier(isVisible: animateEntrance, delay: 0.18, yOffset: 10))
+                .modifier(EntranceAnimationModifier(isVisible: animateEntrance, delay: 0.21, yOffset: 10))
                 .listRowInsets(EdgeInsets(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.sm, trailing: DS.Spacing.section))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)

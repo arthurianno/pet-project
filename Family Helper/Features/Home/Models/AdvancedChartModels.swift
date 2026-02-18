@@ -1,28 +1,40 @@
 import Foundation
 import SwiftUI
 
-enum AdvancedChartPeriod: String, CaseIterable, Identifiable {
+enum AdvancedChartPeriod: String, Identifiable {
+    case today = "Today"
     case last7Days = "7D"
-    case last30Days = "30D"
     case thisMonth = "Month"
+    case customRange = "Custom"
+
+    static var presetCases: [AdvancedChartPeriod] {
+        [.today, .last7Days, .thisMonth]
+    }
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .today: return String(localized: "Today")
         case .last7Days: return String(localized: "Last 7 days")
-        case .last30Days: return String(localized: "Last 30 days")
         case .thisMonth: return String(localized: "This month")
+        case .customRange: return String(localized: "Period")
         }
     }
 
     var controlTitle: String {
         switch self {
-        case .last7Days: return "7D"
-        case .last30Days: return "30D"
+        case .today: return String(localized: "Today")
+        case .last7Days: return String(localized: "Last 7 days")
         case .thisMonth: return String(localized: "Month")
+        case .customRange: return String(localized: "Period")
         }
     }
+}
+
+struct AdvancedChartCustomRange {
+    let start: Date
+    let end: Date
 }
 
 enum AdvancedChartMode: String, CaseIterable, Identifiable {
@@ -115,6 +127,7 @@ struct AdvancedChartSnapshot {
 enum AdvancedChartDataBuilder {
     static func build(
         period: AdvancedChartPeriod,
+        customRange: AdvancedChartCustomRange? = nil,
         monthExpenses: [Expense],
         monthStart: Date,
         monthEnd: Date,
@@ -127,6 +140,7 @@ enum AdvancedChartDataBuilder {
 
         let periodRange = makePeriodRange(
             period: period,
+            customRange: customRange,
             monthStart: monthStart,
             monthEnd: monthEnd,
             now: clampedNow,
@@ -183,6 +197,7 @@ enum AdvancedChartDataBuilder {
 
     private static func makePeriodRange(
         period: AdvancedChartPeriod,
+        customRange: AdvancedChartCustomRange?,
         monthStart: Date,
         monthEnd: Date,
         now: Date,
@@ -192,20 +207,31 @@ enum AdvancedChartDataBuilder {
         let nowDay = calendar.startOfDay(for: now)
         let monthEndDay = calendar.startOfDay(for: monthEnd)
         let monthLastDay = calendar.date(byAdding: .day, value: -1, to: monthEndDay) ?? nowDay
-        let endDay = min(nowDay, monthLastDay)
+        let defaultEndDay = min(nowDay, monthLastDay)
 
         let start: Date
+        let endInclusive: Date
         switch period {
+        case .today:
+            start = defaultEndDay
+            endInclusive = defaultEndDay
         case .last7Days:
-            start = max(monthStartDay, calendar.date(byAdding: .day, value: -6, to: endDay) ?? endDay)
-        case .last30Days:
-            start = max(monthStartDay, calendar.date(byAdding: .day, value: -29, to: endDay) ?? endDay)
+            start = max(monthStartDay, calendar.date(byAdding: .day, value: -6, to: defaultEndDay) ?? defaultEndDay)
+            endInclusive = defaultEndDay
         case .thisMonth:
             start = monthStartDay
+            endInclusive = defaultEndDay
+        case .customRange:
+            let rawStart = customRange.map { calendar.startOfDay(for: $0.start) } ?? defaultEndDay
+            let rawEnd = customRange.map { calendar.startOfDay(for: $0.end) } ?? defaultEndDay
+            let orderedStart = min(rawStart, rawEnd)
+            let orderedEnd = max(rawStart, rawEnd)
+            start = min(max(orderedStart, monthStartDay), defaultEndDay)
+            endInclusive = min(max(orderedEnd, start), defaultEndDay)
         }
 
-        let endExclusive = calendar.date(byAdding: .day, value: 1, to: endDay) ?? endDay
-        return (start, endDay, endExclusive)
+        let endExclusive = calendar.date(byAdding: .day, value: 1, to: endInclusive) ?? endInclusive
+        return (start, endInclusive, endExclusive)
     }
 
     private static func makeDailyPoints(

@@ -8,6 +8,8 @@ final class AdvancedChartViewModel: ObservableObject {
         didSet { rebuild() }
     }
     @Published var mode: AdvancedChartMode = .spending
+    @Published var customStartDate: Date
+    @Published var customEndDate: Date
     @Published private(set) var snapshot: AdvancedChartSnapshot
 
     let currencyCode: String
@@ -32,6 +34,13 @@ final class AdvancedChartViewModel: ObservableObject {
         self.monthBudget = monthBudget
         self.currencyCode = currencyCode
         self.calendar = calendar
+
+        let lowerBound = calendar.startOfDay(for: monthStart)
+        let upperBound = max(lowerBound, Self.maxSelectableDate(monthEnd: monthEnd, calendar: calendar))
+        let defaultStart = max(lowerBound, calendar.date(byAdding: .day, value: -6, to: upperBound) ?? upperBound)
+        self.customStartDate = defaultStart
+        self.customEndDate = upperBound
+
         self.snapshot = AdvancedChartDataBuilder.build(
             period: .last7Days,
             monthExpenses: monthExpenses,
@@ -44,6 +53,36 @@ final class AdvancedChartViewModel: ObservableObject {
 
     var periodTitle: String {
         period.title
+    }
+
+    var isCustomRangeActive: Bool {
+        period == .customRange
+    }
+
+    var customRangeBounds: ClosedRange<Date> {
+        let lowerBound = calendar.startOfDay(for: monthStart)
+        let upperBound = max(lowerBound, Self.maxSelectableDate(monthEnd: monthEnd, calendar: calendar))
+        return lowerBound...upperBound
+    }
+
+    var customStartSelectionRange: ClosedRange<Date> {
+        let bounds = customRangeBounds
+        let end = min(max(calendar.startOfDay(for: customEndDate), bounds.lowerBound), bounds.upperBound)
+        return bounds.lowerBound...end
+    }
+
+    var customEndSelectionRange: ClosedRange<Date> {
+        let bounds = customRangeBounds
+        let start = min(max(calendar.startOfDay(for: customStartDate), bounds.lowerBound), bounds.upperBound)
+        return start...bounds.upperBound
+    }
+
+    var customRangeLabel: String {
+        let formatter = DateIntervalFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        let normalized = normalizedCustomRange()
+        return formatter.string(from: normalized.start, to: normalized.end)
     }
 
     var periodRangeLabel: String {
@@ -61,14 +100,46 @@ final class AdvancedChartViewModel: ObservableObject {
         CurrencyFormatterService.string(from: value, code: currencyCode)
     }
 
+    func applyCustomRange() {
+        let normalized = normalizedCustomRange()
+        customStartDate = normalized.start
+        customEndDate = normalized.end
+        period = .customRange
+    }
+
     func rebuild() {
+        let customRange = period == .customRange ? normalizedCustomRange() : nil
         snapshot = AdvancedChartDataBuilder.build(
             period: period,
+            customRange: customRange,
             monthExpenses: monthExpenses,
             monthStart: monthStart,
             monthEnd: monthEnd,
             monthBudget: monthBudget,
             calendar: calendar
         )
+    }
+
+    private func normalizedCustomRange() -> AdvancedChartCustomRange {
+        let bounds = customRangeBounds
+        let rawStart = calendar.startOfDay(for: customStartDate)
+        let rawEnd = calendar.startOfDay(for: customEndDate)
+        let clampedStart = min(max(rawStart, bounds.lowerBound), bounds.upperBound)
+        let clampedEnd = min(max(rawEnd, bounds.lowerBound), bounds.upperBound)
+        return AdvancedChartCustomRange(
+            start: min(clampedStart, clampedEnd),
+            end: max(clampedStart, clampedEnd)
+        )
+    }
+
+    private static func maxSelectableDate(
+        monthEnd: Date,
+        calendar: Calendar,
+        now: Date = Date()
+    ) -> Date {
+        let today = calendar.startOfDay(for: now)
+        let monthEndDay = calendar.startOfDay(for: monthEnd)
+        let monthLastDay = calendar.date(byAdding: .day, value: -1, to: monthEndDay) ?? today
+        return min(today, monthLastDay)
     }
 }

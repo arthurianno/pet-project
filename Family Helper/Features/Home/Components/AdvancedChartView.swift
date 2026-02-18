@@ -94,13 +94,15 @@ struct AdvancedChartView: View {
     }
 
     private var controlsCard: some View {
-        VStack(spacing: DS.Spacing.md) {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
             Picker("Period", selection: $viewModel.period) {
-                ForEach(AdvancedChartPeriod.allCases) { period in
+                ForEach(AdvancedChartPeriod.presetCases) { period in
                     Text(period.controlTitle).tag(period)
                 }
             }
             .pickerStyle(.segmented)
+
+            customRangeControl
 
             Picker("Mode", selection: $viewModel.mode) {
                 ForEach(AdvancedChartMode.allCases) { mode in
@@ -111,6 +113,70 @@ struct AdvancedChartView: View {
         }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
+    }
+
+    private var customRangeControl: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            HStack(spacing: DS.Spacing.xs) {
+                Image(systemName: "calendar")
+                    .font(.caption.weight(.semibold))
+                Text("Period")
+                    .font(.caption.weight(.semibold))
+                Spacer()
+                if viewModel.isCustomRangeActive {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.caption2)
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+            .foregroundStyle(.secondary)
+
+            Text(viewModel.customRangeLabel)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: DS.Spacing.sm) {
+                HStack(spacing: DS.Spacing.xs) {
+                    Image(systemName: "arrow.left.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    DatePicker(
+                        "",
+                        selection: $viewModel.customStartDate,
+                        in: viewModel.customStartSelectionRange,
+                        displayedComponents: .date
+                    )
+                    .labelsHidden()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                HStack(spacing: DS.Spacing.xs) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    DatePicker(
+                        "",
+                        selection: $viewModel.customEndDate,
+                        in: viewModel.customEndSelectionRange,
+                        displayedComponents: .date
+                    )
+                    .labelsHidden()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Button(action: viewModel.applyCustomRange) {
+                Label("Apply", systemImage: "checkmark.circle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(12)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
+                .stroke(.primary.opacity(0.08), lineWidth: 1)
+        )
     }
 
     private var chartCard: some View {
