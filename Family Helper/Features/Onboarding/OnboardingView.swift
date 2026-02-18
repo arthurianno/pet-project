@@ -13,23 +13,7 @@ struct OnboardingView: View {
     @Environment(\.appDependencies) private var dependencies
     @Query private var settings: [BudgetSettings]
 
-    @State private var budgetText: String = ""
-
-    private let quickBudgetPresets = [500, 1000, 2000, 3000]
-
-    private var parsedBudget: Double? {
-        let cleaned = budgetText.replacingOccurrences(of: ",", with: ".")
-        return Double(cleaned)
-    }
-
-    private var currencyCode: String {
-        settings.first?.currencyCode ?? (Locale.current.currency?.identifier ?? "EUR")
-    }
-
-    private var suggestedDailyBudget: Double {
-        guard let parsedBudget else { return 0 }
-        return parsedBudget / 30
-    }
+    @StateObject private var viewModel = OnboardingViewModel()
 
     var body: some View {
         ZStack {
@@ -39,11 +23,11 @@ struct OnboardingView: View {
                 OnboardingHeroSection()
 
                 OnboardingBudgetCard(
-                    currencyCode: currencyCode,
-                    quickBudgetPresets: quickBudgetPresets,
-                    parsedBudget: parsedBudget,
-                    suggestedDailyBudget: suggestedDailyBudget,
-                    budgetText: $budgetText
+                    currencyCode: viewModel.currencyCode(settings: settings.first),
+                    quickBudgetPresets: viewModel.quickBudgetPresets,
+                    parsedBudget: viewModel.parsedBudget,
+                    suggestedDailyBudget: viewModel.suggestedDailyBudget,
+                    budgetText: $viewModel.budgetText
                 )
 
                 Spacer(minLength: 0)
@@ -53,19 +37,13 @@ struct OnboardingView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
-            if budgetText.isEmpty, let settings = settings.first {
-                budgetText = settings.monthlyBudget > 0 ? String(format: "%.0f", settings.monthlyBudget) : ""
-            }
+            viewModel.bind(dependencies: dependencies)
+            viewModel.bootstrap(settings: settings.first)
         }
-        .onChange(of: budgetText) { _, _ in
-            saveBudgetIfValid()
+        .onChange(of: viewModel.budgetText) { _, _ in
+            viewModel.saveBudgetIfValid()
         }
-        .animation(DS.Motion.entrance, value: (parsedBudget ?? 0) > 0)
-    }
-
-    private func saveBudgetIfValid() {
-        guard let parsedBudget, parsedBudget > 0 else { return }
-        dependencies.budgetUseCases.saveMonthlyBudget(parsedBudget)
+        .animation(DS.Motion.entrance, value: (viewModel.parsedBudget ?? 0) > 0)
     }
 }
 

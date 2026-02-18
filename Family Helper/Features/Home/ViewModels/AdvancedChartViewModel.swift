@@ -93,7 +93,14 @@ final class AdvancedChartViewModel: ObservableObject {
     }
 
     var riskTitle: String {
-        snapshot.insights.risk.title
+        switch snapshot.insights.risk {
+        case .safe:
+            return String(localized: "Low risk")
+        case .warning:
+            return String(localized: "Watch spending")
+        case .overspend:
+            return String(localized: "Overspend risk")
+        }
     }
 
     func amountText(_ value: Double) -> String {

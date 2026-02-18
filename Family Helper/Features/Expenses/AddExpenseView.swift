@@ -14,21 +14,14 @@ struct AddExpenseView: View {
 
     let currencyCode: String
 
-    @State private var amountText: String = ""
-    @State private var categoryRawValue: String = ExpenseCategory.other.rawValue
-    @State private var note: String = ""
-
-    private var parsedAmount: Double? {
-        let cleaned = amountText.replacingOccurrences(of: ",", with: ".")
-        return Double(cleaned)
-    }
+    @StateObject private var viewModel = AddExpenseViewModel()
 
     var body: some View {
         NavigationStack {
             Form {
-                AddExpenseAmountSection(amountText: $amountText, currencyCode: currencyCode)
-                AddExpenseCategorySection(categoryRawValue: $categoryRawValue)
-                AddExpenseNoteSection(note: $note)
+                AddExpenseAmountSection(amountText: $viewModel.amountText, currencyCode: currencyCode)
+                AddExpenseCategorySection(categoryRawValue: $viewModel.categoryRawValue)
+                AddExpenseNoteSection(note: $viewModel.note)
             }
             .navigationTitle("Add expense")
             .toolbar {
@@ -37,15 +30,17 @@ struct AddExpenseView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: saveExpense)
-                        .disabled((parsedAmount ?? 0) <= 0)
+                        .disabled(!viewModel.isSaveEnabled)
                 }
             }
+        }
+        .onAppear {
+            viewModel.bind(dependencies: dependencies)
         }
     }
 
     private func saveExpense() {
-        guard let amount = parsedAmount, amount > 0 else { return }
-        dependencies.budgetUseCases.addExpense(amount: amount, category: categoryRawValue, note: note)
+        guard viewModel.saveExpense() else { return }
         dismiss()
     }
 }

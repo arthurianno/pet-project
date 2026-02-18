@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 
 enum AdvancedChartPeriod: String, Identifiable {
     case today = "Today"
@@ -57,22 +56,6 @@ enum AdvancedBudgetRisk {
     case safe
     case warning
     case overspend
-
-    var title: String {
-        switch self {
-        case .safe: return String(localized: "Low risk")
-        case .warning: return String(localized: "Watch spending")
-        case .overspend: return String(localized: "Overspend risk")
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .safe: return .green
-        case .warning: return .orange
-        case .overspend: return .red
-        }
-    }
 }
 
 struct AdvancedChartPoint: Identifiable {
@@ -88,10 +71,6 @@ struct AdvancedCategoryBreakdown: Identifiable {
     let share: Double
 
     var id: String { category }
-
-    var color: Color { HomeCategoryStyle.color(for: category) }
-    var icon: String { HomeCategoryStyle.icon(for: category) }
-    var titleKey: LocalizedStringKey { HomeCategoryStyle.titleKey(for: category) }
 }
 
 struct AdvancedChartMetrics {

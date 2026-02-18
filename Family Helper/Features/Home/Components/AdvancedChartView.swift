@@ -256,13 +256,13 @@ struct AdvancedChartView: View {
             ForEach(viewModel.snapshot.categories.prefix(6)) { category in
                 VStack(spacing: DS.Spacing.xs) {
                     HStack(spacing: DS.Spacing.sm) {
-                        Image(systemName: category.icon)
+                        Image(systemName: HomeCategoryStyle.icon(for: category.category))
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(category.color)
+                            .foregroundStyle(HomeCategoryStyle.color(for: category.category))
                             .frame(width: 24, height: 24)
-                            .background(category.color.opacity(0.16), in: Circle())
+                            .background(HomeCategoryStyle.color(for: category.category).opacity(0.16), in: Circle())
 
-                        Text(category.titleKey)
+                        Text(HomeCategoryStyle.titleKey(for: category.category))
                             .font(.subheadline.weight(.medium))
 
                         Spacer()
@@ -276,7 +276,7 @@ struct AdvancedChartView: View {
                     }
 
                     ProgressView(value: category.share)
-                        .tint(category.color)
+                        .tint(HomeCategoryStyle.color(for: category.category))
                 }
             }
         }
@@ -306,7 +306,7 @@ struct AdvancedChartView: View {
             InsightRow(
                 title: "Risk level",
                 value: viewModel.riskTitle,
-                valueColor: viewModel.snapshot.insights.risk.color
+                valueColor: riskColor
             )
         }
         .padding(16)
@@ -367,11 +367,20 @@ struct AdvancedChartView: View {
         guard let top = viewModel.snapshot.insights.topCategory else {
             return String(localized: "No data")
         }
-        let localizedCategory = NSLocalizedString(
-            ExpenseCategory.from(rawValue: top.category).rawValue,
-            comment: ""
-        )
+        let key = ExpenseCategory.from(rawValue: top.category).rawValue
+        let localizedCategory = String(localized: String.LocalizationValue(key))
         return "\(localizedCategory) · \(viewModel.amountText(top.total))"
+    }
+
+    private var riskColor: Color {
+        switch viewModel.snapshot.insights.risk {
+        case .safe:
+            return .green
+        case .warning:
+            return .orange
+        case .overspend:
+            return .red
+        }
     }
 }
 
