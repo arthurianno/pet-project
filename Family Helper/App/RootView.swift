@@ -31,6 +31,8 @@ struct RootView: View {
                     HomeView()
                 case .onboarding:
                     OnboardingView()
+                case .settings:
+                    SettingsView()
                 }
             }
             .toolbar {
@@ -38,7 +40,8 @@ struct RootView: View {
                     selectedScreen: coordinator.rootScreen,
                     hasBudget: hasBudget,
                     onTapHome: openHome,
-                    onTapSetup: openSetup
+                    onTapSetup: openSetup,
+                    onTapSettings: openSetings
                 )
             }
         }
@@ -63,6 +66,11 @@ struct RootView: View {
     private func openSetup() {
         forceOnboarding = true
         coordinator.showOnboarding()
+    }
+    
+    private func openSetings() {
+        forceOnboarding = false
+        coordinator.showSettings()
     }
 }
 

@@ -12,6 +12,7 @@ struct NavToolBar: ToolbarContent {
     let hasBudget: Bool
     let onTapHome: () -> Void
     let onTapSetup: () -> Void
+    let onTapSettings: () -> Void
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .bottomBar) {
@@ -26,5 +27,13 @@ struct NavToolBar: ToolbarContent {
             }
             .labelStyle(.iconOnly)
         }
+        
+        ToolbarItem(placement: .bottomBar) {
+            Button(action: onTapSettings) {
+                Label("Open settings", systemImage: selectedScreen == .settings ? "gearshape.fill" : "gearshape")
+            }
+            .labelStyle(.iconOnly)
+        }
+
     }
 }

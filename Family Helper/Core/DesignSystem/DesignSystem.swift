@@ -53,6 +53,7 @@ enum DS {
     }
 
     enum Opacity {
+        static let textOnBackground: Double = 0.1
         static let cardStrokeLight: Double = 0.08
         static let cardStrokeDark: Double = 0.18
         static let cardShadowLight: Double = 0.05

@@ -13,6 +13,7 @@ final class AppCoordinator: ObservableObject {
     enum RootScreen: Hashable {
         case home
         case onboarding
+        case settings
     }
 
     @Published private(set) var rootScreen: RootScreen = .onboarding
@@ -37,6 +38,10 @@ final class AppCoordinator: ObservableObject {
         }
 
         showHome()
+    }
+    
+    func showSettings() {
+        setRootScreen(.settings)
     }
 
     func showOnboarding() {
