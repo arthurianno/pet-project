@@ -4,16 +4,7 @@ struct HomeHeaderCard: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var showCalculationInfo = false
 
-    let summary: BudgetSummary
-    let displayedTodayLimit: Double
-    let displayedDailyBalance: Double
-    let isOverDailyNow: Bool
-    let crisisModeTitle: String?
-    let usagePercent: Int
-    let cappedUsage: Double
-    let weekPoints: [HomeDailySpendPoint]
-    let monthlyBudget: Double
-    let currencyCode: String
+    let viewModel: HomeHeaderCardViewModel
     let animateEntrance: Bool
     let onOpenAdvancedChart: () -> Void
 
@@ -25,27 +16,27 @@ struct HomeHeaderCard: View {
                         .font(.headline)
                         .foregroundStyle(.secondary)
 
-                    if summary.rawMonthRemaining < 0 {
+                    if viewModel.hasNegativeRemaining {
                         HStack(spacing: 0) {
                             Text("-")
-                            AnimatedCurrencyText(value: abs(summary.rawMonthRemaining), code: currencyCode)
+                            AnimatedCurrencyText(value: viewModel.monthRemainingAmount, code: viewModel.currencyCode)
                         }
                         .font(.system(size: DS.Typography.dailyAmount, weight: .bold, design: .rounded))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(viewModel.monthRemainingColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.58)
                         .allowsTightening(true)
                         .monospacedDigit()
-                        .animation(DS.Motion.valueStrongChange, value: summary.rawMonthRemaining)
+                        .animation(DS.Motion.valueStrongChange, value: viewModel.monthRemainingAmount)
                     } else {
-                        AnimatedCurrencyText(value: summary.rawMonthRemaining, code: currencyCode)
+                        AnimatedCurrencyText(value: viewModel.monthRemainingAmount, code: viewModel.currencyCode)
                             .font(.system(size: DS.Typography.dailyAmount, weight: .bold, design: .rounded))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(viewModel.monthRemainingColor)
                             .lineLimit(1)
                             .minimumScaleFactor(0.58)
                             .allowsTightening(true)
                             .monospacedDigit()
-                            .animation(DS.Motion.valueStrongChange, value: summary.rawMonthRemaining)
+                            .animation(DS.Motion.valueStrongChange, value: viewModel.monthRemainingAmount)
                     }
                 }
                 .layoutPriority(1)
@@ -53,20 +44,15 @@ struct HomeHeaderCard: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: DS.Spacing.xs) {
-                    Text(summary.isOverMonth ? "Overspent" : "On track")
+                    Text(viewModel.monthStatusTitle)
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, DS.Spacing.md)
                         .padding(.vertical, DS.Spacing.xs)
-                        .background(
-                            summary.isOverMonth
-                            ? Color.red.opacity(0.18)
-                            : Color.green.opacity(0.18),
-                            in: Capsule()
-                        )
-                        .foregroundStyle(summary.isOverMonth ? .red : .green)
+                        .background(viewModel.monthStatusBackgroundColor, in: Capsule())
+                        .foregroundStyle(viewModel.monthStatusForegroundColor)
 
-                    if let crisisModeTitle {
-                        Text("Anti-crisis: \(crisisModeTitle)")
+                    if let crisisBadgeTitle = viewModel.crisisBadgeTitle {
+                        Text(crisisBadgeTitle)
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, DS.Spacing.sm)
                             .padding(.vertical, DS.Spacing.xs)
@@ -84,34 +70,27 @@ struct HomeHeaderCard: View {
                     Text("This month used")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("\(usagePercent)%")
+                    Text(viewModel.usagePercentText)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(summary.isOverMonth ? .red : .secondary)
+                        .foregroundStyle(viewModel.usagePercentColor)
                     Spacer()
                 }
 
-                ProgressView(value: cappedUsage)
-                    .tint(summary.isOverMonth ? .red : .green)
+                ProgressView(value: viewModel.usageProgress)
+                    .tint(viewModel.usageProgressColor)
                     .scaleEffect(x: 1, y: 1.4, anchor: .center)
-                    .animation(DS.Motion.progressChange, value: cappedUsage)
+                    .animation(DS.Motion.progressChange, value: viewModel.usageProgress)
             }
 
             HomeWeeklyMiniChart(
-                points: weekPoints,
-                currencyCode: currencyCode,
+                viewModel: viewModel.weeklyMiniChart,
                 animateEntrance: animateEntrance,
                 onOpenAdvancedChart: onOpenAdvancedChart
             )
 
-            if summary.isOverMonth {
-                Text("Over monthly budget by \(CurrencyFormatterService.string(from: abs(summary.rawMonthRemaining), code: currencyCode))")
-                    .font(.subheadline)
-                    .foregroundStyle(.red)
-            } else {
-                Text("Days left: \(summary.daysRemaining)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            Text(viewModel.footerText)
+                .font(.subheadline)
+                .foregroundStyle(viewModel.footerColor)
         }
         .frame(maxWidth: .infinity)
         .padding(18)
@@ -121,14 +100,10 @@ struct HomeHeaderCard: View {
                 .strokeBorder(.primary.opacity(DSSurface.cardStrokeOpacity(for: colorScheme)), lineWidth: 1)
         )
         .shadow(color: DSSurface.cardShadowColor(for: colorScheme), radius: DS.Shadow.cardRadius, x: 0, y: DS.Shadow.cardY)
-        .alert("How it is calculated", isPresented: $showCalculationInfo) {
-            Button("OK", role: .cancel) {}
+        .alert(viewModel.calculationAlertTitle, isPresented: $showCalculationInfo) {
+            Button(viewModel.calculationAlertButtonTitle, role: .cancel) {}
         } message: {
-            Text(
-                String(
-                    localized: "Remaining this month = monthly budget - total expenses this month.\nDaily limit today = remaining this month / days left.\nIf anti-crisis mode is active, daily limit may be replaced by the selected scenario."
-                )
-            )
+            Text(viewModel.calculationAlertMessage)
         }
     }
 
@@ -150,31 +125,15 @@ struct HomeHeaderCard: View {
 
                 Spacer()
 
-                AnimatedCurrencyText(value: displayedTodayLimit, code: currencyCode)
+                AnimatedCurrencyText(value: viewModel.dailyLimitAmount, code: viewModel.currencyCode)
                     .font(.subheadline.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
             }
 
-            if isOverDailyNow {
-                Text(
-                    String.localizedStringWithFormat(
-                        String(localized: "Exceeded today by %@"),
-                        CurrencyFormatterService.string(from: abs(displayedDailyBalance), code: currencyCode)
-                    )
-                )
+            Text(viewModel.dailyBalanceText)
                 .font(.caption)
-                .foregroundStyle(.red)
-            } else {
-                Text(
-                    String.localizedStringWithFormat(
-                        String(localized: "Left today: %@"),
-                        CurrencyFormatterService.string(from: displayedDailyBalance, code: currencyCode)
-                    )
-                )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+                .foregroundStyle(viewModel.dailyBalanceColor)
         }
         .padding(DS.Spacing.md)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))

@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct ScannerHeaderView: View {
-    let state: ScannerSheetState
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
     let onClose: () -> Void
 
     var body: some View {
@@ -12,9 +13,9 @@ struct ScannerHeaderView: View {
                     .foregroundStyle(Color.accentColor)
 
                 VStack(alignment: .leading, spacing: DS.Spacing.xxs) {
-                    Text("Scan receipt")
+                    Text(title)
                         .font(.headline)
-                    Text(LocalizedStringKey(state.message))
+                    Text(message)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

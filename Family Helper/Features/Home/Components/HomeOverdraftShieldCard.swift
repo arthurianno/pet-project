@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct HomeOverdraftShieldCard: View {
-    let snapshot: OverdraftShieldSnapshot
-    let currencyCode: String
+    let viewModel: HomeOverdraftShieldCardViewModel
     let onOpenAdvancedChart: () -> Void
 
     var body: some View {
@@ -12,12 +11,12 @@ struct HomeOverdraftShieldCard: View {
             forecastStrip
             metricsRow
 
-            if !snapshot.cuts.isEmpty {
+            if !viewModel.cuts.isEmpty {
                 cutsSection
             }
 
             Button(action: onOpenAdvancedChart) {
-                Label("Open detailed chart", systemImage: "chart.xyaxis.line")
+                Label(viewModel.openDetailsTitle, systemImage: "chart.xyaxis.line")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -29,38 +28,22 @@ struct HomeOverdraftShieldCard: View {
 
     private var header: some View {
         HStack(spacing: DS.Spacing.sm) {
-            Label("Overdraft shield", systemImage: "shield.lefthalf.filled")
+            Label(viewModel.title, systemImage: "shield.lefthalf.filled")
                 .font(.headline)
 
             Spacer()
 
-            Text(riskTitle)
+            Text(viewModel.riskTitle)
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, DS.Spacing.sm)
                 .padding(.vertical, DS.Spacing.xs)
-                .background(riskColor.opacity(0.16), in: Capsule())
-                .foregroundStyle(riskColor)
+                .background(viewModel.riskColor.opacity(0.16), in: Capsule())
+                .foregroundStyle(viewModel.riskColor)
         }
     }
 
     private var alertText: some View {
-        Group {
-            if let date = snapshot.projectedOverdraftDate {
-                Text(
-                    String.localizedStringWithFormat(
-                        String(localized: "Projected overdraft on %@."),
-                        dayText(date)
-                    )
-                )
-            } else {
-                Text(
-                    String.localizedStringWithFormat(
-                        String(localized: "No overdraft risk in next %lld days."),
-                        snapshot.horizonDays
-                    )
-                )
-            }
-        }
+        Text(viewModel.alertText)
         .font(.subheadline)
         .foregroundStyle(.secondary)
     }
@@ -68,15 +51,15 @@ struct HomeOverdraftShieldCard: View {
     private var forecastStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DS.Spacing.sm) {
-                ForEach(snapshot.forecast, id: \.date) { point in
+                ForEach(viewModel.forecastItems) { item in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(point.date.formatted(.dateTime.weekday(.abbreviated)))
+                        Text(item.weekdayText)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
 
-                        Text(amountText(point.projectedBalance))
+                        Text(item.balanceText)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(point.projectedBalance >= 0 ? Color.green : Color.red)
+                            .foregroundStyle(item.balanceColor)
                     }
                     .padding(.horizontal, DS.Spacing.sm)
                     .padding(.vertical, DS.Spacing.xs)
@@ -89,41 +72,31 @@ struct HomeOverdraftShieldCard: View {
 
     private var metricsRow: some View {
         HStack(spacing: DS.Spacing.md) {
-            shieldMetric(
-                title: String(localized: "Expected spend/day"),
-                value: amountText(abs(snapshot.projectedDailySpend))
-            )
-            shieldMetric(
-                title: String(localized: "Need cut/day"),
-                value: amountText(abs(snapshot.requiredDailyCut))
-            )
+            ForEach(viewModel.metrics) { metric in
+                shieldMetric(title: metric.title, value: metric.value)
+            }
         }
     }
 
     private var cutsSection: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            Text("Auto-cut plan")
+            Text(viewModel.autoCutTitle)
                 .font(.subheadline.weight(.semibold))
 
-            ForEach(snapshot.cuts.prefix(3), id: \.category) { cut in
+            ForEach(viewModel.cuts) { cut in
                 HStack(spacing: DS.Spacing.sm) {
-                    Image(systemName: HomeCategoryStyle.icon(for: cut.category))
+                    Image(systemName: cut.icon)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(HomeCategoryStyle.color(for: cut.category))
+                        .foregroundStyle(cut.iconColor)
                         .frame(width: 22, height: 22)
-                        .background(HomeCategoryStyle.color(for: cut.category).opacity(0.16), in: Circle())
+                        .background(cut.iconColor.opacity(0.16), in: Circle())
 
-                    Text(HomeCategoryStyle.titleKey(for: cut.category))
+                    Text(cut.categoryTitleKey)
                         .font(.caption.weight(.medium))
 
                     Spacer()
 
-                    Text(
-                        String.localizedStringWithFormat(
-                            String(localized: "-%@ / day"),
-                            amountText(cut.dailyCut)
-                        )
-                    )
+                    Text(cut.amountText)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.primary)
                 }
@@ -146,35 +119,5 @@ struct HomeOverdraftShieldCard: View {
         .padding(.horizontal, DS.Spacing.sm)
         .padding(.vertical, DS.Spacing.xs)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
-    }
-
-    private var riskTitle: String {
-        switch snapshot.riskLevel {
-        case .safe:
-            return String(localized: "Safe")
-        case .warning:
-            return String(localized: "Warning")
-        case .critical:
-            return String(localized: "Critical")
-        }
-    }
-
-    private var riskColor: Color {
-        switch snapshot.riskLevel {
-        case .safe:
-            return .green
-        case .warning:
-            return .orange
-        case .critical:
-            return .red
-        }
-    }
-
-    private func amountText(_ value: Double) -> String {
-        CurrencyFormatterService.string(from: value, code: currencyCode)
-    }
-
-    private func dayText(_ date: Date) -> String {
-        date.formatted(.dateTime.weekday(.wide).day().month())
     }
 }

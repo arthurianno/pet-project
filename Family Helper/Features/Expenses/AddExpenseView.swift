@@ -29,7 +29,11 @@ struct AddExpenseView: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: saveExpense)
+                    Button("Save") {
+                        if viewModel.saveExpense() {
+                            dismiss()
+                        }
+                    }
                         .disabled(!viewModel.isSaveEnabled)
                 }
             }
@@ -37,11 +41,6 @@ struct AddExpenseView: View {
         .onAppear {
             viewModel.bind(dependencies: dependencies)
         }
-    }
-
-    private func saveExpense() {
-        guard viewModel.saveExpense() else { return }
-        dismiss()
     }
 }
 

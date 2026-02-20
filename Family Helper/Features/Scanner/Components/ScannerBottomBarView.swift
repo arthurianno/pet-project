@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ScannerBottomBarView: View {
-    let state: ScannerSheetState
+    let showRetry: Bool
     let onClose: () -> Void
     let onRetry: () -> Void
 
@@ -10,7 +10,7 @@ struct ScannerBottomBarView: View {
             Button("Close", action: onClose)
                 .buttonStyle(.bordered)
 
-            if case .failure = state {
+            if showRetry {
                 Button("Retry", action: onRetry)
                     .buttonStyle(.borderedProminent)
             }

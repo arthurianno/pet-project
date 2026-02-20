@@ -56,9 +56,6 @@ struct HomeView: View {
     private var content: some View {
         if let state = viewModel.state {
             homeContent(state)
-        } else if settings.first != nil {
-            ProgressView("Loading settings...")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ProgressView("Loading settings...")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -71,16 +68,7 @@ struct HomeView: View {
 
             List {
                 HomeHeaderCard(
-                    summary: state.summary,
-                    displayedTodayLimit: state.effectiveTodayLimit,
-                    displayedDailyBalance: state.effectiveDailyBalance,
-                    isOverDailyNow: state.isOverDailyNow,
-                    crisisModeTitle: state.crisisModeTitle,
-                    usagePercent: state.usagePercent,
-                    cappedUsage: state.cappedUsage,
-                    weekPoints: state.weekPoints,
-                    monthlyBudget: state.monthlyBudget,
-                    currencyCode: state.currencyCode,
+                    viewModel: state.headerCard,
                     animateEntrance: viewModel.animateEntrance,
                     onOpenAdvancedChart: viewModel.presentAdvancedChartIfPossible
                 )
@@ -89,25 +77,21 @@ struct HomeView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-                HomeCrisisStatusCard(
-                    activePlan: state.activePlan,
-                    isOverDaily: state.isOverDailyNow,
-                    deficit: abs(min(0, state.effectiveDailyBalance)),
-                    currentDailyLimit: state.effectiveTodayLimit,
-                    currencyCode: state.currencyCode,
-                    canOpenPlanner: !state.crisisScenarios.isEmpty,
-                    onOpenPlanner: viewModel.presentCrisisPlannerIfPossible,
-                    onDisablePlan: viewModel.clearCrisisPlan
-                )
-                .modifier(EntranceAnimationModifier(isVisible: viewModel.animateEntrance, delay: 0.09, yOffset: 14))
-                .listRowInsets(EdgeInsets(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.xs, trailing: DS.Spacing.section))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+                if state.crisisStatusCard.isVisible {
+                    HomeCrisisStatusCard(
+                        viewModel: state.crisisStatusCard,
+                        onOpenPlanner: viewModel.presentCrisisPlannerIfPossible,
+                        onDisablePlan: viewModel.clearCrisisPlan
+                    )
+                    .modifier(EntranceAnimationModifier(isVisible: viewModel.animateEntrance, delay: 0.09, yOffset: 14))
+                    .listRowInsets(EdgeInsets(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.xs, trailing: DS.Spacing.section))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
 
-                if state.shouldShowOverdraftShield, let overdraftShield = state.overdraftShield {
+                if let overdraftShieldCard = state.overdraftShieldCard {
                     HomeOverdraftShieldCard(
-                        snapshot: overdraftShield,
-                        currencyCode: state.currencyCode,
+                        viewModel: overdraftShieldCard,
                         onOpenAdvancedChart: viewModel.presentAdvancedChartIfPossible
                     )
                     .modifier(EntranceAnimationModifier(isVisible: viewModel.animateEntrance, delay: 0.12, yOffset: 14))
@@ -116,7 +100,7 @@ struct HomeView: View {
                     .listRowBackground(Color.clear)
                 }
 
-                HomeStatsRow(summary: state.summary, monthlyBudget: state.monthlyBudget, currencyCode: state.currencyCode)
+                HomeStatsRow(viewModel: state.statsRow)
                     .modifier(EntranceAnimationModifier(isVisible: viewModel.animateEntrance, delay: 0.15, yOffset: 14))
                     .listRowInsets(EdgeInsets(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.xs, trailing: DS.Spacing.section))
                     .listRowSeparator(.hidden)
@@ -132,8 +116,7 @@ struct HomeView: View {
                 .listRowBackground(Color.clear)
 
                 HomeExpensesList(
-                    summary: state.summary,
-                    currencyCode: state.currencyCode,
+                    viewModel: state.expensesList,
                     onDeleteExpenses: viewModel.delete(expenses:),
                     onOpenExpense: { expense in
                         viewModel.presentExpenseDetailsIfPossible(expense: expense)
@@ -198,26 +181,11 @@ struct HomeView: View {
     }
 
     private var refreshKey: Int {
-        var hasher = Hasher()
-
-        if let current = settings.first {
-            hasher.combine(current.monthlyBudget)
-            hasher.combine(current.currencyCode)
-            hasher.combine(current.monthStart.timeIntervalSinceReferenceDate)
-        } else {
-            hasher.combine("no-settings")
-        }
-
-        for expense in expenses {
-            hasher.combine(expense.id)
-            hasher.combine(expense.amount)
-            hasher.combine(expense.date.timeIntervalSinceReferenceDate)
-            hasher.combine(expense.category)
-            hasher.combine(expense.note ?? "")
-        }
-
-        hasher.combine(storedCrisisPlanData)
-        return hasher.finalize()
+        viewModel.refreshKey(
+            settings: settings.first,
+            expenses: expenses,
+            crisisPlanData: storedCrisisPlanData
+        )
     }
 }
 

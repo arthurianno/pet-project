@@ -3,13 +3,9 @@ import SwiftUI
 struct HomeCrisisPlannerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    let scenarios: [HomeCrisisScenario]
-    let activePlan: HomeCrisisPlan?
-    let currencyCode: String
+    @StateObject private var viewModel: HomeCrisisPlannerSheetViewModel
     let onApply: (HomeCrisisScenario) -> Void
     let onDisable: () -> Void
-
-    @State private var selectedMode: HomeCrisisMode
 
     init(
         scenarios: [HomeCrisisScenario],
@@ -18,53 +14,54 @@ struct HomeCrisisPlannerSheet: View {
         onApply: @escaping (HomeCrisisScenario) -> Void,
         onDisable: @escaping () -> Void
     ) {
-        self.scenarios = scenarios
-        self.activePlan = activePlan
-        self.currencyCode = currencyCode
         self.onApply = onApply
         self.onDisable = onDisable
-
-        let initialMode = activePlan?.mode ?? scenarios.first?.mode ?? .soft
-        _selectedMode = State(initialValue: initialMode)
+        _viewModel = StateObject(
+            wrappedValue: HomeCrisisPlannerSheetViewModel(
+                scenarios: scenarios,
+                activePlan: activePlan,
+                currencyCode: currencyCode
+            )
+        )
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: DS.Spacing.md) {
-                    Text("Choose how to recover your overspend")
+                    Text(viewModel.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    ForEach(scenarios) { scenario in
-                        scenarioCard(scenario)
+                    ForEach(viewModel.cards) { card in
+                        scenarioCard(card)
                     }
                 }
                 .padding(.horizontal, DS.Spacing.section)
                 .padding(.top, DS.Spacing.section)
                 .padding(.bottom, DS.Spacing.lg)
             }
-            .navigationTitle("Anti-crisis")
+            .navigationTitle(viewModel.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button(viewModel.closeButtonTitle) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Apply") {
+                    Button(viewModel.applyButtonTitle) {
                         applySelectedScenario()
                     }
-                    .disabled(selectedScenario == nil)
+                    .disabled(!viewModel.isApplyEnabled)
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if activePlan != nil {
+                if viewModel.shouldShowDisableButton {
                     Button(role: .destructive) {
                         onDisable()
                         dismiss()
                     } label: {
-                        Text("Disable anti-crisis mode")
+                        Text(viewModel.disableButtonTitle)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -76,44 +73,38 @@ struct HomeCrisisPlannerSheet: View {
         }
     }
 
-    private var selectedScenario: HomeCrisisScenario? {
-        scenarios.first(where: { $0.mode == selectedMode })
-    }
-
     private func applySelectedScenario() {
-        guard let selectedScenario else { return }
+        guard let selectedScenario = viewModel.selectedScenarioForApply() else { return }
         onApply(selectedScenario)
         dismiss()
     }
 
-    private func scenarioCard(_ scenario: HomeCrisisScenario) -> some View {
+    private func scenarioCard(_ card: HomeCrisisPlannerSheetViewModel.Card) -> some View {
         Button {
-            selectedMode = scenario.mode
+            viewModel.select(card.mode)
         } label: {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 HStack {
-                    Text(scenario.mode.title)
+                    Text(card.title)
                         .font(.headline)
                     Spacer()
-                    Text(CurrencyFormatterService.string(from: scenario.dailyLimit, code: currencyCode))
+                    Text(card.dailyLimitText)
                         .font(.headline)
                 }
 
-                Text(scenario.mode.subtitle)
+                Text(card.subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
 
-                if scenario.mode == .strict,
-                   let strictWindowDays = scenario.strictWindowDays,
-                   let followupDailyLimit = scenario.followupDailyLimit {
-                    Text("After \(strictWindowDays) days: \(CurrencyFormatterService.string(from: followupDailyLimit, code: currencyCode)) / day")
+                if let strictDetailsText = card.strictDetailsText {
+                    Text(strictDetailsText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
-                if scenario.mode == .combo {
-                    Text("Reserve target: \(CurrencyFormatterService.string(from: scenario.reserveAmount, code: currencyCode))")
+                if let reserveText = card.reserveText {
+                    Text(reserveText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -122,13 +113,13 @@ struct HomeCrisisPlannerSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                    .fill(Color.accentColor.opacity(selectedMode == scenario.mode ? 0.14 : 0.06))
+                    .fill(Color.accentColor.opacity(card.isSelected ? 0.14 : 0.06))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
                     .stroke(
-                        selectedMode == scenario.mode ? Color.accentColor.opacity(0.7) : Color.primary.opacity(0.08),
-                        lineWidth: selectedMode == scenario.mode ? 1.5 : 1
+                        card.isSelected ? Color.accentColor.opacity(0.7) : Color.primary.opacity(0.08),
+                        lineWidth: card.isSelected ? 1.5 : 1
                     )
             )
             .contentShape(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))

@@ -9,15 +9,27 @@ struct ScannerSheetView: View {
 
     var body: some View {
         VStack(spacing: DS.Spacing.lg) {
-            ScannerHeaderView(state: viewModel.state, onClose: close)
+            ScannerHeaderView(
+                title: viewModel.headerTitle,
+                message: viewModel.headerMessage,
+                onClose: dismiss.callAsFunction
+            )
                 .padding(.horizontal, DS.Spacing.section)
                 .padding(.top, DS.Spacing.section)
 
-            ScannerStatusChipView(state: viewModel.state)
+            ScannerStatusChipView(
+                title: viewModel.statusTitle,
+                backgroundColor: viewModel.statusBackgroundColor,
+                foregroundColor: viewModel.statusForegroundColor
+            )
 
             ScannerCameraCardView(
                 refreshID: viewModel.refreshID,
-                onResult: handleResult,
+                onResult: { value in
+                    if viewModel.handleCapturedValue(value, onResult: onResult) {
+                        dismiss()
+                    }
+                },
                 onError: viewModel.fail(with:)
             )
             .padding(.horizontal, DS.Spacing.section)
@@ -26,20 +38,10 @@ struct ScannerSheetView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .safeAreaInset(edge: .bottom) {
             ScannerBottomBarView(
-                state: viewModel.state,
-                onClose: close,
+                showRetry: viewModel.shouldShowRetryButton,
+                onClose: dismiss.callAsFunction,
                 onRetry: viewModel.retry
             )
         }
-    }
-
-    private func handleResult(_ value: String) {
-        guard let scannedValue = viewModel.capture(value) else { return }
-        onResult(scannedValue)
-        dismiss()
-    }
-
-    private func close() {
-        dismiss()
     }
 }

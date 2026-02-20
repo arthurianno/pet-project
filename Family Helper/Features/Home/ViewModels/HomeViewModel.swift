@@ -5,20 +5,13 @@ struct HomeViewState {
     let summary: BudgetSummary
     let monthlyBudget: Double
     let activePlan: HomeCrisisPlan?
-    let effectiveTodayLimit: Double
-    let effectiveDailyBalance: Double
-    let isOverDailyNow: Bool
     let crisisScenarios: [HomeCrisisScenario]
-    let usagePercent: Int
-    let cappedUsage: Double
-    let weekPoints: [HomeDailySpendPoint]
-    let overdraftShield: OverdraftShieldSnapshot?
-    let shouldShowOverdraftShield: Bool
     let currencyCode: String
-
-    var crisisModeTitle: String? {
-        activePlan?.mode.title
-    }
+    let headerCard: HomeHeaderCardViewModel
+    let crisisStatusCard: HomeCrisisStatusCardViewModel
+    let statsRow: HomeStatsRowViewModel
+    let expensesList: HomeExpensesListViewModel
+    let overdraftShieldCard: HomeOverdraftShieldCardViewModel?
 }
 
 struct HomeCrisisSheetPayload: Identifiable {
@@ -93,49 +86,39 @@ final class HomeViewModel: ObservableObject {
         }
     }
 
+    func refreshKey(settings: BudgetSettings?, expenses: [Expense], crisisPlanData: Data) -> Int {
+        var hasher = Hasher()
+
+        if let current = settings {
+            hasher.combine(current.monthlyBudget)
+            hasher.combine(current.currencyCode)
+            hasher.combine(current.monthStart.timeIntervalSinceReferenceDate)
+        } else {
+            hasher.combine("no-settings")
+        }
+
+        for expense in expenses {
+            hasher.combine(expense.id)
+            hasher.combine(expense.amount)
+            hasher.combine(expense.date.timeIntervalSinceReferenceDate)
+            hasher.combine(expense.category)
+            hasher.combine(expense.note ?? "")
+        }
+
+        hasher.combine(crisisPlanData)
+        return hasher.finalize()
+    }
+
     func refresh(settings: BudgetSettings?, expenses: [Expense], crisisPlanData: Data) {
         guard let settings else {
             state = nil
             return
         }
 
-        let summary = BudgetSummary.make(settings: settings, expenses: expenses)
-        let monthlyBudget = max(0, settings.monthlyBudget)
-        let activePlan = activeCrisisPlan(from: crisisPlanData, monthStart: summary.monthStart)
-        let effectiveTodayLimit = activePlan?.effectiveDailyLimit() ?? summary.todayLimit
-        let effectiveDailyBalance = effectiveTodayLimit - summary.todaySpent
-        let isOverDailyNow = effectiveDailyBalance < 0
-        let crisisScenarios = HomeCrisisPlanner.buildScenarios(
-            summary: summary,
-            monthlyBudget: monthlyBudget,
-            currentDailyLimit: effectiveTodayLimit
-        )
-        let usageRatio = monthlyBudget > 0 ? summary.monthSpent / monthlyBudget : 0
-        let cappedUsage = min(max(usageRatio, 0), 1)
-        let usagePercent = Int((usageRatio * 100).rounded())
-        let weekPoints = HomeChartPointsBuilder.last7Days(from: summary.monthExpenses)
-        let overdraftShield = OverdraftShieldPlanner.build(
-            summary: summary,
-            monthlyBudget: monthlyBudget,
-            currentDailyLimit: activePlan?.effectiveDailyLimit()
-        )
-        let shouldShowOverdraftShield = overdraftShield?.hasAlert == true
-            || (overdraftShield?.requiredDailyCut ?? 0) > 0.01
-
-        state = HomeViewState(
-            summary: summary,
-            monthlyBudget: monthlyBudget,
-            activePlan: activePlan,
-            effectiveTodayLimit: effectiveTodayLimit,
-            effectiveDailyBalance: effectiveDailyBalance,
-            isOverDailyNow: isOverDailyNow,
-            crisisScenarios: crisisScenarios,
-            usagePercent: usagePercent,
-            cappedUsage: cappedUsage,
-            weekPoints: weekPoints,
-            overdraftShield: overdraftShield,
-            shouldShowOverdraftShield: shouldShowOverdraftShield,
-            currencyCode: settings.currencyCode
+        state = HomePresentationBuilder.buildState(
+            settings: settings,
+            expenses: expenses,
+            crisisPlanData: crisisPlanData
         )
     }
 
@@ -259,12 +242,4 @@ final class HomeViewModel: ObservableObject {
         activeModal = modal
     }
 
-    private func activeCrisisPlan(from data: Data, monthStart: Date) -> HomeCrisisPlan? {
-        guard !data.isEmpty else { return nil }
-        guard let plan = try? JSONDecoder().decode(HomeCrisisPlan.self, from: data) else {
-            return nil
-        }
-        guard plan.matches(monthStart: monthStart) else { return nil }
-        return plan
-    }
 }

@@ -103,6 +103,47 @@ final class AdvancedChartViewModel: ObservableObject {
         }
     }
 
+    var riskColor: Color {
+        switch snapshot.insights.risk {
+        case .safe:
+            return .green
+        case .warning:
+            return .orange
+        case .overspend:
+            return .red
+        }
+    }
+
+    var peakDayText: String {
+        guard let peak = snapshot.insights.peakDay else {
+            return String(localized: "No data")
+        }
+
+        let dateText = peak.date.formatted(date: .abbreviated, time: .omitted)
+        return "\(dateText) · \(amountText(peak.amount))"
+    }
+
+    var topCategoryText: String {
+        guard let top = snapshot.insights.topCategory else {
+            return String(localized: "No data")
+        }
+        let localizedCategory = localizedCategoryTitle(for: top.category)
+        return "\(localizedCategory) · \(amountText(top.total))"
+    }
+
+    var topExpensesEmptyText: String {
+        String(localized: "No expenses for selected period.")
+    }
+
+    func categoryShareText(_ share: Double) -> String {
+        "\(Int((share * 100).rounded()))%"
+    }
+
+    func localizedCategoryTitle(for rawCategory: String) -> String {
+        let key = ExpenseCategory.from(rawValue: rawCategory).rawValue
+        return String(localized: String.LocalizationValue(key))
+    }
+
     func amountText(_ value: Double) -> String {
         CurrencyFormatterService.string(from: value, code: currencyCode)
     }

@@ -1,35 +1,32 @@
 import SwiftUI
 
 struct HomeCrisisStatusCard: View {
-    let activePlan: HomeCrisisPlan?
-    let isOverDaily: Bool
-    let deficit: Double
-    let currentDailyLimit: Double
-    let currencyCode: String
-    let canOpenPlanner: Bool
+    let viewModel: HomeCrisisStatusCardViewModel
     let onOpenPlanner: () -> Void
     let onDisablePlan: () -> Void
 
     var body: some View {
-        if let activePlan {
-            activePlanCard(activePlan)
-        } else if isOverDaily {
-            onboardingCard
+        switch viewModel.content {
+        case .hidden:
+            EmptyView()
+        case let .onboarding(content):
+            onboardingCard(content)
+        case let .active(content):
+            activePlanCard(content)
         }
     }
 
-    @ViewBuilder
-    private var onboardingCard: some View {
+    private func onboardingCard(_ content: HomeCrisisStatusCardViewModel.Onboarding) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            Text("Anti-crisis mode")
+            Text(content.title)
                 .font(.headline)
 
-            Text("You are over today's limit by \(CurrencyFormatterService.string(from: deficit, code: currencyCode)). Pick an automatic recovery scenario.")
+            Text(content.message)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
             Button(action: onOpenPlanner) {
-                Label("Choose scenario", systemImage: "bolt.shield")
+                Label(content.buttonTitle, systemImage: "bolt.shield")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -39,43 +36,41 @@ struct HomeCrisisStatusCard: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
     }
 
-    private func activePlanCard(_ plan: HomeCrisisPlan) -> some View {
+    private func activePlanCard(_ content: HomeCrisisStatusCardViewModel.Active) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack {
-                Label("Anti-crisis active", systemImage: "checkmark.shield")
+                Label(content.title, systemImage: "checkmark.shield")
                     .font(.headline)
 
                 Spacer()
 
-                Text(plan.mode.title)
+                Text(content.modeTitle)
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, DS.Spacing.md)
                     .padding(.vertical, DS.Spacing.xs)
                     .background(Color.accentColor.opacity(0.16), in: Capsule())
             }
 
-            Text("Current daily limit: \(CurrencyFormatterService.string(from: currentDailyLimit, code: currencyCode))")
+            Text(content.currentDailyLimitText)
                 .font(.subheadline)
 
-            if plan.mode == .strict,
-               let strictWindowDays = plan.strictWindowDays,
-               let followupDailyLimit = plan.followupDailyLimit {
-                Text("After \(strictWindowDays) days: \(CurrencyFormatterService.string(from: followupDailyLimit, code: currencyCode)) / day")
+            if let strictDetailsText = content.strictDetailsText {
+                Text(strictDetailsText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             HStack(spacing: DS.Spacing.md) {
-                if canOpenPlanner {
+                if content.showAdjustButton {
                     Button(action: onOpenPlanner) {
-                        Text("Adjust")
+                        Text(content.adjustButtonTitle)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
                 }
 
                 Button(role: .destructive, action: onDisablePlan) {
-                    Text("Disable")
+                    Text(content.disableButtonTitle)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)

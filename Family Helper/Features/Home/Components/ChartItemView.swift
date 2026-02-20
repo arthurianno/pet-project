@@ -1,43 +1,24 @@
-//
-//  ChartItem.swift
-//  Family Helper
-//
-//  Created by Артур Шитиков on 13.02.26.
-//
-
-import Foundation
 import SwiftUI
 
 struct ChartItemView: View {
-    
-    @Environment(\.colorScheme) private var colorScheme
-    let point: HomeDailySpendPoint
-    let maxAmount: Double
-    let index: Int
-    let sevenDayTotal : Double
+    let weekdayText: String
+    let barHeight: CGFloat
+    let barColor: Color
+    let animationDelay: Double
     let animateEntrance: Bool
-    
+
     var body: some View {
         VStack(spacing: 5) {
             RoundedRectangle(cornerRadius: DS.Radius.xxs, style: .continuous)
-                .fill(
-                    point.amount > 0
-                    ? Color.accentColor.opacity(colorScheme == .dark ? 0.9 : 0.78)
-                    : Color.secondary.opacity(colorScheme == .dark ? 0.24 : 0.14)
-                )
-                .frame(
-                    height: max(
-                        DS.Size.miniChartBarMinHeight,
-                        (point.amount / maxAmount) * DS.Size.miniChartBarMaxHeight
-                    )
-                )
+                .fill(barColor)
+                .frame(height: barHeight)
                 .scaleEffect(y: animateEntrance ? 1 : 0.05, anchor: .bottom)
                 .animation(
-                    DS.Motion.emphasis.delay(0.24 + Double(index) * 0.04),
+                    DS.Motion.emphasis.delay(animationDelay),
                     value: animateEntrance
                 )
-            
-            Text(point.date.formatted(.dateTime.weekday(.narrow)))
+
+            Text(weekdayText)
                 .font(.system(size: DS.Typography.miniChartWeekday, weight: .semibold))
                 .foregroundStyle(.secondary)
         }

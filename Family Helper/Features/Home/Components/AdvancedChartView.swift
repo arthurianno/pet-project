@@ -270,7 +270,7 @@ struct AdvancedChartView: View {
                         Text(viewModel.amountText(category.total))
                             .font(.subheadline.weight(.semibold))
 
-                        Text("\(Int((category.share * 100).rounded()))%")
+                        Text(viewModel.categoryShareText(category.share))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -290,12 +290,12 @@ struct AdvancedChartView: View {
 
             InsightRow(
                 title: "Peak day",
-                value: peakDayText
+                value: viewModel.peakDayText
             )
 
             InsightRow(
                 title: "Top category",
-                value: topCategoryText
+                value: viewModel.topCategoryText
             )
 
             InsightRow(
@@ -306,7 +306,7 @@ struct AdvancedChartView: View {
             InsightRow(
                 title: "Risk level",
                 value: viewModel.riskTitle,
-                valueColor: riskColor
+                valueColor: viewModel.riskColor
             )
         }
         .padding(16)
@@ -319,7 +319,7 @@ struct AdvancedChartView: View {
                 .font(.headline)
 
             if viewModel.snapshot.topExpenses.isEmpty {
-                Text("No expenses for selected period.")
+                Text(viewModel.topExpensesEmptyText)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
@@ -335,7 +335,7 @@ struct AdvancedChartView: View {
                             )
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(HomeCategoryStyle.titleKey(for: expense.category))
+                            Text(viewModel.localizedCategoryTitle(for: expense.category))
                                 .font(.subheadline.weight(.medium))
                             Text(expense.date.formatted(date: .abbreviated, time: .omitted))
                                 .font(.caption)
@@ -352,35 +352,6 @@ struct AdvancedChartView: View {
         }
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-    }
-
-    private var peakDayText: String {
-        guard let peak = viewModel.snapshot.insights.peakDay else {
-            return String(localized: "No data")
-        }
-
-        let dateText = peak.date.formatted(date: .abbreviated, time: .omitted)
-        return "\(dateText) · \(viewModel.amountText(peak.amount))"
-    }
-
-    private var topCategoryText: String {
-        guard let top = viewModel.snapshot.insights.topCategory else {
-            return String(localized: "No data")
-        }
-        let key = ExpenseCategory.from(rawValue: top.category).rawValue
-        let localizedCategory = String(localized: String.LocalizationValue(key))
-        return "\(localizedCategory) · \(viewModel.amountText(top.total))"
-    }
-
-    private var riskColor: Color {
-        switch viewModel.snapshot.insights.risk {
-        case .safe:
-            return .green
-        case .warning:
-            return .orange
-        case .overspend:
-            return .red
-        }
     }
 }
 
