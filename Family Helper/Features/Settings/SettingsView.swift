@@ -32,92 +32,31 @@ struct SettingsView: View {
             List {
                 if let state = viewModel.state {
                     SettingsThemeCard(selectedTheme: themeBinding)
-                        .modifier(
-                            EntranceAnimationModifier(
-                                isVisible: viewModel.animateEntrance,
-                                delay: 0.05,
-                                yOffset: 18,
-                                scale: 0.98
-                            )
-                        )
-                        .listRowInsets(
-                            EdgeInsets(
-                                top: DS.Spacing.sm,
-                                leading: DS.Spacing.section,
-                                bottom: DS.Spacing.xs,
-                                trailing: DS.Spacing.section
-                            )
-                        )
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-
+                        .entranceAnimation(isVisible: viewModel.animateEntrance, delay: 0.05, yOffset: 18, scale: 0.98)
+                        .listRowSettings(top: DS.Spacing.sm, leading: DS.Spacing.section, bottom: DS.Spacing.xs, trailling: DS.Spacing.section)
+                    
                     SettingsFinanceCard(
                         budgetTitle: state.budgetRowTitle,
                         budgetValue: state.budgetRowValue,
                         onTapBudget: viewModel.presentBudgetSheet
                     )
-                    .modifier(
-                        EntranceAnimationModifier(
-                            isVisible: viewModel.animateEntrance,
-                            delay: 0.1,
-                            yOffset: 14
-                        )
-                    )
-                    .listRowInsets(
-                        EdgeInsets(
-                            top: DS.Spacing.xs,
-                            leading: DS.Spacing.section,
-                            bottom: DS.Spacing.sm,
-                            trailing: DS.Spacing.section
-                        )
-                    )
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+                    .entranceAnimation(isVisible: viewModel.animateEntrance, delay: 0.1, yOffset: 14)
+                    .listRowSettings(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.sm, trailling: DS.Spacing.section)
                     
                     ResetOnboardingCard(
                         onReset: {
                             showStartOverOptions = true
                         }
                     )
-                        .modifier(
-                            EntranceAnimationModifier(
-                                isVisible: viewModel.animateEntrance,
-                                delay: 0.1,
-                                yOffset: 14
-                            )
-                        )
-                        .listRowInsets(
-                            EdgeInsets(
-                                top: DS.Spacing.xs,
-                                leading: DS.Spacing.section,
-                                bottom: DS.Spacing.sm,
-                                trailing: DS.Spacing.section
-                            )
-                        )
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                    .entranceAnimation(isVisible: viewModel.animateEntrance, delay: 0.1, yOffset: 14)
+                    .listRowSettings(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.sm, trailling: DS.Spacing.section)
                     
                     NotificationsCard(isNotificationsEnabled: $isNotificationEnable)
-                        .modifier(
-                            EntranceAnimationModifier(
-                                isVisible: viewModel.animateEntrance,
-                                delay: 0.1,
-                                yOffset: 14
-                            )
-                        )
-                        .listRowInsets(
-                            EdgeInsets(
-                                top: DS.Spacing.xs,
-                                leading: DS.Spacing.section,
-                                bottom: DS.Spacing.sm,
-                                trailing: DS.Spacing.section
-                            )
-                        )
+                        .entranceAnimation(isVisible: viewModel.animateEntrance, delay: 0.1, yOffset: 14)
+                        .listRowSettings(top: DS.Spacing.xs, leading: DS.Spacing.section, bottom: DS.Spacing.sm, trailling: DS.Spacing.section)
                         .onTapGesture {
                             isNotificationEnable.toggle()
                         }
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                 } else {
                     ProgressView("Загрузка...")
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -235,17 +174,4 @@ struct SettingsView: View {
 }
 
 
-private struct EntranceAnimationModifier: ViewModifier {
-    let isVisible: Bool
-    let delay: Double
-    let yOffset: CGFloat
-    var scale: CGFloat = 1
 
-    func body(content: Content) -> some View {
-        content
-            .opacity(isVisible ? 1 : 0)
-            .offset(y: isVisible ? 0 : yOffset)
-            .scaleEffect(isVisible ? 1 : scale)
-            .animation(DS.Motion.entrance.delay(delay), value: isVisible)
-    }
-}
