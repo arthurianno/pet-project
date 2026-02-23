@@ -14,7 +14,16 @@ struct SettingsView: View {
     @Query private var settings: [BudgetSettings]
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
 
-    @StateObject private var viewModel = SettingsViewModel()
+    let onStartOver: () -> Void
+    @State private var isNotificationEnable = false
+
+    @StateObject private var viewModel : SettingsViewModel
+    @State private var showStartOverOptions = false
+
+    init(onStartOver: @escaping () -> Void = {},viewModel: SettingsViewModel) {
+        self.onStartOver = onStartOver
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
 
     var body: some View {
         ZStack {
@@ -64,6 +73,51 @@ struct SettingsView: View {
                     )
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+                    
+                    ResetOnboardingCard(
+                        onReset: {
+                            showStartOverOptions = true
+                        }
+                    )
+                        .modifier(
+                            EntranceAnimationModifier(
+                                isVisible: viewModel.animateEntrance,
+                                delay: 0.1,
+                                yOffset: 14
+                            )
+                        )
+                        .listRowInsets(
+                            EdgeInsets(
+                                top: DS.Spacing.xs,
+                                leading: DS.Spacing.section,
+                                bottom: DS.Spacing.sm,
+                                trailing: DS.Spacing.section
+                            )
+                        )
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    
+                    NotificationsCard(isNotificationsEnabled: $isNotificationEnable)
+                        .modifier(
+                            EntranceAnimationModifier(
+                                isVisible: viewModel.animateEntrance,
+                                delay: 0.1,
+                                yOffset: 14
+                            )
+                        )
+                        .listRowInsets(
+                            EdgeInsets(
+                                top: DS.Spacing.xs,
+                                leading: DS.Spacing.section,
+                                bottom: DS.Spacing.sm,
+                                trailing: DS.Spacing.section
+                            )
+                        )
+                        .onTapGesture {
+                            isNotificationEnable.toggle()
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 } else {
                     ProgressView("Загрузка...")
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -71,10 +125,9 @@ struct SettingsView: View {
                         .listRowBackground(Color.clear)
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .onAppear {
-                viewModel.bind(dependencies: dependencies)
                 viewModel.onAppear()
             }
             .task(id: refreshKey) {
@@ -95,6 +148,23 @@ struct SettingsView: View {
                         onSave: viewModel.saveBudgetChanges
                     )
                 }
+            }
+            .sheet(isPresented: $showStartOverOptions) {
+                StartOverOptionsSheet(
+                    onReconfigureBudget: {
+                        handleStartOver(mode: .reconfigureBudget)
+                    },
+                    onCleanMonth: {
+                        handleStartOver(mode: .cleanCurrentMonth)
+                    },
+                    onCancel: {
+                        showStartOverOptions = false
+                    }
+                )
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
+                .presentationBackground(.ultraThinMaterial)
             }
         }
     }
@@ -154,11 +224,16 @@ struct SettingsView: View {
             set: { viewModel.updateMonthStart($0) }
         )
     }
+
+    private func handleStartOver(mode: StartOverMode) {
+        viewModel.startOver(mode: mode)
+        showStartOverOptions = false
+        DispatchQueue.main.async {
+            onStartOver()
+        }
+    }
 }
 
-#Preview {
-    SettingsView()
-}
 
 private struct EntranceAnimationModifier: ViewModifier {
     let isVisible: Bool

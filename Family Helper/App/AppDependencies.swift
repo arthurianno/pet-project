@@ -40,6 +40,8 @@ extension AppDependencies {
 }
 
 private struct PreviewBudgetRepository: BudgetRepository {
+    func updateMonthlyBudget(_ value: Double, currencyCode: String, monthStart: Date) throws {}
+    func saveMonthlyBudget(_ value: Double) throws {}
     func ensureSettingsExists() throws {}
     func updateMonthlyBudget(_ value: Double, monthStart: Date) throws {}
     func resetMonthStartToCurrentMonth() throws {}

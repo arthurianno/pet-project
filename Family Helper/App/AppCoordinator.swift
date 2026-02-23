@@ -19,20 +19,16 @@ final class AppCoordinator: ObservableObject {
     @Published private(set) var rootScreen: RootScreen = .onboarding
     @Published var path = NavigationPath()
 
-    func bootstrap(hasBudget: Bool, forceOnboarding: Bool) {
-        syncRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
+    func bootstrap(hasCompletedOnboarding: Bool) {
+        syncRootScreen(hasCompletedOnboarding: hasCompletedOnboarding)
     }
 
-    func handleForceOnboardingChanged(_ forceOnboarding: Bool, hasBudget: Bool) {
-        syncRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
+    func handleOnboardingCompletionChanged(_ hasCompletedOnboarding: Bool) {
+        syncRootScreen(hasCompletedOnboarding: hasCompletedOnboarding)
     }
 
-    func handleBudgetAvailabilityChanged(_ hasBudget: Bool, forceOnboarding: Bool) {
-        syncRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
-    }
-
-    func showHomeIfPossible(hasBudget: Bool) {
-        guard hasBudget else {
+    func showHomeIfPossible(hasCompletedOnboarding: Bool) {
+        guard hasCompletedOnboarding else {
             showOnboarding()
             return
         }
@@ -52,16 +48,23 @@ final class AppCoordinator: ObservableObject {
         setRootScreen(.home)
     }
 
-    private func resolveRootScreen(hasBudget: Bool, forceOnboarding: Bool) -> RootScreen {
-        if forceOnboarding || !hasBudget {
+    private func resolveRootScreen(hasCompletedOnboarding: Bool) -> RootScreen {
+        if !hasCompletedOnboarding {
             return .onboarding
         }
 
         return .home
     }
 
-    private func syncRootScreen(hasBudget: Bool, forceOnboarding: Bool) {
-        setRootScreen(resolveRootScreen(hasBudget: hasBudget, forceOnboarding: forceOnboarding))
+    private func syncRootScreen(hasCompletedOnboarding: Bool) {
+        let target = resolveRootScreen(hasCompletedOnboarding: hasCompletedOnboarding)
+
+        // Keep settings stable when reactive state updates happen in RootView.
+        if rootScreen == .settings {
+            return
+        }
+
+        setRootScreen(target)
     }
 
     private func setRootScreen(_ target: RootScreen) {

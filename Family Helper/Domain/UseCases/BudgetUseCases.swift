@@ -7,6 +7,11 @@
 
 import Foundation
 
+enum StartOverMode {
+    case reconfigureBudget
+    case cleanCurrentMonth
+}
+
 struct BudgetUseCases {
     private let repository: any BudgetRepository
     private let calendar: Calendar
@@ -26,16 +31,44 @@ struct BudgetUseCases {
         try? repository.ensureSettingsExists()
     }
 
-    func saveMonthlyBudget(_ value: Double) {
+    func saveMonthlyBudget(
+        _ value: Double,
+        currencyCode: String? = nil,
+        monthStart: Date? = nil
+    ) {
         guard value > 0 else { return }
-        let monthStart = calendar.date(
-            from: calendar.dateComponents([.year, .month], from: Date())
-        ) ?? Date()
-        try? repository.updateMonthlyBudget(value, monthStart: monthStart)
+
+        let start = monthStart
+            ?? calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))
+            ?? Date()
+
+        let code = (currencyCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
+            .flatMap { $0.isEmpty ? nil : $0 }
+            ?? (Locale.current.currency?.identifier ?? "EUR")
+
+        try? repository.updateMonthlyBudget(value, currencyCode: code, monthStart: start)
     }
+
 
     func resetCurrentMonth() {
         try? repository.resetMonthStartToCurrentMonth()
+    }
+
+    func startOver(mode: StartOverMode) {
+        let monthStart = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: Date())
+        ) ?? Date()
+        
+        let currencyCode = (Locale.current.currency?.identifier ?? "RUB")
+
+        try? repository.updateMonthlyBudget(0, currencyCode: currencyCode, monthStart: monthStart)
+
+        guard mode == .cleanCurrentMonth else { return }
+
+        guard let monthExpenses = try? repository.fetchCurrentMonthExpenses(), !monthExpenses.isEmpty else {
+            return
+        }
+        try? repository.delete(expenses: monthExpenses)
     }
 
     @discardableResult

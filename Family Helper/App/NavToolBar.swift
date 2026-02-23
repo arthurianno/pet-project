@@ -11,7 +11,6 @@ struct NavToolBar: ToolbarContent {
     let selectedScreen: AppCoordinator.RootScreen
     let hasBudget: Bool
     let onTapHome: () -> Void
-    let onTapSetup: () -> Void
     let onTapSettings: () -> Void
 
     var body: some ToolbarContent {
@@ -21,13 +20,7 @@ struct NavToolBar: ToolbarContent {
             }
             .disabled(!hasBudget)
         }
-        ToolbarItem(placement: .bottomBar) {
-            Button(action: onTapSetup) {
-                Label("Open setup", systemImage: selectedScreen == .onboarding ? "gearshape.fill" : "gearshape")
-            }
-            .labelStyle(.iconOnly)
-        }
-        
+
         ToolbarItem(placement: .bottomBar) {
             Button(action: onTapSettings) {
                 Label("Open settings", systemImage: selectedScreen == .settings ? "gearshape.fill" : "gearshape")

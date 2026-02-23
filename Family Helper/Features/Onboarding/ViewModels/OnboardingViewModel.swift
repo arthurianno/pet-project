@@ -7,8 +7,13 @@ final class OnboardingViewModel: ObservableObject {
 
     let quickBudgetPresets: [Int] = [500, 1000, 2000, 3000]
 
-    private var dependencies: AppDependencies?
+    private var useCases: BudgetUseCases
     private var hasBootstrap = false
+    
+    
+    init(useCases: BudgetUseCases) {
+            self.useCases = useCases
+        }
 
     var parsedBudget: Double? {
         let cleaned = budgetText.replacingOccurrences(of: ",", with: ".")
@@ -20,8 +25,9 @@ final class OnboardingViewModel: ObservableObject {
         return parsedBudget / 30
     }
 
-    func bind(dependencies: AppDependencies) {
-        self.dependencies = dependencies
+    var isContinueEnabled: Bool {
+        guard let parsedBudget else { return false }
+        return parsedBudget > 0
     }
 
     func bootstrap(settings: BudgetSettings?) {
@@ -35,9 +41,8 @@ final class OnboardingViewModel: ObservableObject {
     func currencyCode(settings: BudgetSettings?) -> String {
         settings?.currencyCode ?? (Locale.current.currency?.identifier ?? "EUR")
     }
-
-    func saveBudgetIfValid() {
-        guard let parsedBudget, parsedBudget > 0 else { return }
-        dependencies?.budgetUseCases.saveMonthlyBudget(parsedBudget)
-    }
+    func continueTapped() {
+        guard let v = Double(budgetText.replacingOccurrences(of: ",", with: ".")), v > 0 else { return }
+        useCases.saveMonthlyBudget(v)
+        }
 }

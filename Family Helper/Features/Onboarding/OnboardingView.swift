@@ -13,7 +13,11 @@ struct OnboardingView: View {
     @Environment(\.appDependencies) private var dependencies
     @Query private var settings: [BudgetSettings]
 
-    @StateObject private var viewModel = OnboardingViewModel()
+    @StateObject private var viewModel: OnboardingViewModel
+    
+    init(viewModel : OnboardingViewModel){
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
 
     var body: some View {
         ZStack {
@@ -31,22 +35,20 @@ struct OnboardingView: View {
                 )
 
                 Spacer(minLength: 0)
+
+                OnboardingContinueButton(
+                    isEnabled: viewModel.isContinueEnabled,
+                    action: viewModel.continueTapped
+                )
             }
             .padding(.horizontal, DS.Spacing.section)
             .padding(.vertical, DS.Spacing.lg)
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
-            viewModel.bind(dependencies: dependencies)
             viewModel.bootstrap(settings: settings.first)
-        }
-        .onChange(of: viewModel.budgetText) { _, _ in
-            viewModel.saveBudgetIfValid()
         }
         .animation(DS.Motion.entrance, value: (viewModel.parsedBudget ?? 0) > 0)
     }
 }
 
-#Preview {
-    OnboardingView()
-}

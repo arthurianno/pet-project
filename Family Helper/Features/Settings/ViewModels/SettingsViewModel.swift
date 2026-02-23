@@ -55,18 +55,19 @@ final class SettingsViewModel: ObservableObject {
     @Published private(set) var errorMessage = ""
     @Published private(set) var animateEntrance = false
 
-    private var dependencies: AppDependencies?
+    //private var dependencies: AppDependencies?
+    private var useCases: BudgetUseCases
     private let defaults = UserDefaults.standard
     private let themeKey = "settings.theme"
     private var currentMonthSpent: Double = 0
     private var currentDaysRemaining: Int = 30
 
-    func bind(dependencies: AppDependencies) {
-        self.dependencies = dependencies
+    init(useCases: BudgetUseCases ){
+        self.useCases = useCases
     }
     
     func onAppear() {
-        dependencies?.budgetUseCases.ensureSettingsExists()
+        useCases.ensureSettingsExists()
         if !animateEntrance {
             animateEntrance = true
         }
@@ -160,10 +161,31 @@ final class SettingsViewModel: ObservableObject {
             return
         }
 
-        dependencies?.budgetUseCases.saveMonthlyBudget(amount)
-        applyBudgetPreviewToState(amount)
+        let code = sheet.currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        useCases.saveMonthlyBudget(amount, currencyCode: code, monthStart: sheet.monthStart)
+        applyBudgetPreviewToState(amount, currencyCode: code, monthStart: sheet.monthStart)
         budgetSheet = nil
     }
+
+    private func applyBudgetPreviewToState(_ amount: Double, currencyCode: String, monthStart: Date) {
+        guard let state else { return }
+        let daysRemaining = max(currentDaysRemaining, 1)
+        let monthRemaining = amount - currentMonthSpent
+        let todayLimit = max(0, monthRemaining) / Double(daysRemaining)
+
+        self.state = SettingsViewState(
+            theme: state.theme,
+            monthlyBudgetValue: amount,
+            currencyCode: currencyCode,
+            monthStart: monthStart,
+            monthSpent: currentMonthSpent,
+            monthRemaining: monthRemaining,
+            todayLimit: todayLimit,
+            budgetRowTitle: state.budgetRowTitle,
+            budgetRowValue: CurrencyFormatterService.string(from: amount, code: currencyCode)
+        )
+    }
+
 
     private func loadTheme() -> SettingsTheme {
         guard let raw = defaults.string(forKey: themeKey),
@@ -176,6 +198,11 @@ final class SettingsViewModel: ObservableObject {
     private func parseAmount(_ text: String) -> Double? {
         let normalized = text.replacingOccurrences(of: ",", with: ".")
         return Double(normalized)
+    }
+    
+    func startOver(mode: StartOverMode) {
+        useCases.startOver(mode: mode)
+        budgetSheet = nil
     }
 
     private func revalidateSheet() {

@@ -17,16 +17,50 @@ struct SettingsThemeCard: View {
             }
             .pickerStyle(.segmented)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                .strokeBorder(.primary.opacity(DSSurface.cardStrokeOpacity(for: colorScheme)), lineWidth: 1)
-        )
-        .shadow(color: DSSurface.cardShadowColor(for: colorScheme), radius: DS.Shadow.cardRadius, x: 0, y: DS.Shadow.cardY)
+        .cardStyle()
     }
 }
+
+struct NotificationsCard: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Binding var isNotificationsEnabled: Bool
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            Label("Уведомления", systemImage: "bell")
+                .font(.headline)
+            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                Toggle("Уведомления кастом 1", isOn: $isNotificationsEnabled)
+                    .cardStyle()
+                Toggle("Уведомления кастом 2", isOn: $isNotificationsEnabled)
+                    .cardStyle()
+                Toggle("Уведомления кастом 3", isOn: $isNotificationsEnabled)
+                    .cardStyle()
+                Toggle("Уведомления кастом 4", isOn: $isNotificationsEnabled)
+                    .cardStyle()
+            }
+            
+        }
+        .cardStyle()
+    }
+}
+
+struct ResetOnboardingCard: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let onReset: () -> Void
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            Button(action: onReset){
+                Text("Начать заново")
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .cardStyle()
+    }
+}
+
+
 
 struct SettingsFinanceCard: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -62,13 +96,6 @@ struct SettingsFinanceCard: View {
             }
             .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                .strokeBorder(.primary.opacity(DSSurface.cardStrokeOpacity(for: colorScheme)), lineWidth: 1)
-        )
-        .shadow(color: DSSurface.cardShadowColor(for: colorScheme), radius: DS.Shadow.cardRadius, x: 0, y: DS.Shadow.cardY)
+        .cardStyle()
     }
 }

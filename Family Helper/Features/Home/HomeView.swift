@@ -123,7 +123,7 @@ struct HomeView: View {
                     }
                 )
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
         }
         .sheet(item: $viewModel.activeModal, onDismiss: viewModel.handleModalDismissed) { modal in

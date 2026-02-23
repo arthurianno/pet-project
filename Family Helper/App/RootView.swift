@@ -11,7 +11,7 @@ import SwiftData
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var budgetSettings: [BudgetSettings]
-    @AppStorage(AppFlowState.forceOnboardingKey) private var forceOnboarding = false
+    @AppStorage(AppFlowState.hasCompletedOnboardingKey) private var hasCompletedOnboarding = false
     @StateObject private var coordinator = AppCoordinator()
 
     private var hasBudget: Bool {
@@ -30,9 +30,9 @@ struct RootView: View {
                 case .home:
                     HomeView()
                 case .onboarding:
-                    OnboardingView()
+                    OnboardingView(viewModel: OnboardingViewModel(useCases: dependencies.budgetUseCases))
                 case .settings:
-                    SettingsView()
+                    SettingsView(onStartOver: startOverFromSettings,viewModel: SettingsViewModel(useCases: dependencies.budgetUseCases))
                 }
             }
             .toolbar {
@@ -40,7 +40,6 @@ struct RootView: View {
                     selectedScreen: coordinator.rootScreen,
                     hasBudget: hasBudget,
                     onTapHome: openHome,
-                    onTapSetup: openSetup,
                     onTapSettings: openSetings
                 )
             }
@@ -48,29 +47,32 @@ struct RootView: View {
         .environment(\.appDependencies, dependencies)
         .onAppear {
             dependencies.budgetUseCases.ensureSettingsExists()
-            coordinator.bootstrap(hasBudget: hasBudget, forceOnboarding: forceOnboarding)
-        }
-        .onChange(of: forceOnboarding) { _, newValue in
-            coordinator.handleForceOnboardingChanged(newValue, hasBudget: hasBudget)
+            if hasBudget {
+                hasCompletedOnboarding = true
+            }
+            coordinator.bootstrap(hasCompletedOnboarding: hasCompletedOnboarding)
         }
         .onChange(of: hasBudget) { _, newValue in
-            coordinator.handleBudgetAvailabilityChanged(newValue, forceOnboarding: forceOnboarding)
+            if newValue && !hasCompletedOnboarding {
+                hasCompletedOnboarding = true
+            }
+        }
+        .onChange(of: hasCompletedOnboarding) { _, newValue in
+            coordinator.handleOnboardingCompletionChanged(newValue)
         }
     }
 
     private func openHome() {
-        forceOnboarding = false
-        coordinator.showHomeIfPossible(hasBudget: hasBudget)
+        coordinator.showHomeIfPossible(hasCompletedOnboarding: hasCompletedOnboarding)
     }
 
-    private func openSetup() {
-        forceOnboarding = true
-        coordinator.showOnboarding()
-    }
-    
     private func openSetings() {
-        forceOnboarding = false
         coordinator.showSettings()
+    }
+
+    private func startOverFromSettings() {
+        hasCompletedOnboarding = false
+        coordinator.showOnboarding()
     }
 }
 

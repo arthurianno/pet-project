@@ -35,12 +35,21 @@ struct SwiftDataBudgetRepository: BudgetRepository {
         return try modelContext.fetch(descriptor)
     }
 
-    func updateMonthlyBudget(_ value: Double, monthStart: Date) throws {
+    func updateMonthlyBudget(_ value: Double, currencyCode: String, monthStart: Date) throws {
         let settings = try settingsOrCreate()
         settings.monthlyBudget = value
+
+        let normalizedCode = currencyCode
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .uppercased()
+        if !normalizedCode.isEmpty {
+            settings.currencyCode = normalizedCode
+        }
+
         settings.monthStart = normalizedMonthStart(monthStart)
         try modelContext.save()
     }
+
 
     func resetMonthStartToCurrentMonth() throws {
         let settings = try settingsOrCreate()
