@@ -29,6 +29,7 @@ Core flow:
   - Overspend state (`Daily target exceeded`).
   - Monthly usage progress.
   - 7-day mini chart.
+- Anti-crisis planner with 3 recovery strategies (`soft`, `strict`, `combo`) when overspend is detected.
 - Manual expense creation (`amount`, `category`, `note`).
 - Receipt scan from camera (QR).
 - Receipt parsing pipeline:
@@ -38,6 +39,10 @@ Core flow:
 - Expense details screen for scanned receipts:
   - Merchant, place/address, items, VAT, fiscal fields.
 - Auto-categorization for scanned receipts (Groceries/Dining/Transport/Home/Other).
+- Settings screen with:
+  - Theme (`System`, `Light`, `Dark`).
+  - Budget edit sheet (`amount`, `currency`, `month start`).
+  - Start-over options (`Reconfigure budget`, `Clean current month`).
 - Localization: English + Russian.
 
 ### Tech Stack
@@ -73,6 +78,7 @@ Project is split into layers to keep business logic out of large views:
     - `Home`
     - `Expenses`
     - `Scanner`
+    - `Settings`
 - `Core/`
   - Design system and shared formatting utilities.
 
@@ -120,7 +126,7 @@ Unknown merchants fallback to `Other`.
 
 #### Run
 
-1. Open `/Users/artursitikov/Desktop/Family Helper/Family Helper.xcodeproj`
+1. Open `./Family Helper.xcodeproj`
 2. Select scheme `Family Helper`
 3. Run on simulator/device
 
@@ -155,8 +161,10 @@ Remote receipt calls are wrapped by access guard logic:
 Run all tests from terminal:
 
 ```bash
-xcodebuild -scheme "Family Helper" -project "/Users/artursitikov/Desktop/Family Helper/Family Helper.xcodeproj" -destination "platform=iOS Simulator,name=iPhone 17" test
+xcodebuild -scheme "Family Helper" -project "./Family Helper.xcodeproj" -destination "platform=iOS Simulator,name=iPhone 16" test
 ```
+
+Note: if `iPhone 16` is unavailable, replace with any simulator name installed in your Xcode.
 
 Current unit tests cover:
 - budget summary edge cases,
@@ -173,10 +181,15 @@ Recommended:
 - keep secrets in local scheme only,
 - or move them to local `.xcconfig`/CI secrets.
 
+### Known Limitation (as of February 23, 2026)
+
+- In Settings -> budget edit sheet, `currency` and `month start` can be changed in UI preview but are not yet persisted to storage. Currently only the budget amount is saved.
+
 ### Roadmap
 
 - OCR-based full receipt text scanning when QR is missing (Vision/DataScanner integration).
 - Better merchant normalization and smarter category model.
+- Persist `currency` and `month start` edits from Settings budget sheet.
 - Import/export and analytics improvements.
 
 ---
@@ -202,6 +215,7 @@ Recommended:
   - состоянием перерасхода (`Daily target exceeded`),
   - прогрессом по месячному бюджету,
   - мини-графиком за 7 дней.
+- Антикризисный планировщик с 3 стратегиями (`soft`, `strict`, `combo`) при перерасходе.
 - Ручное добавление расхода (`сумма`, `категория`, `заметка`).
 - Сканирование QR с чека через камеру.
 - Пайплайн парсинга чеков:
@@ -211,6 +225,10 @@ Recommended:
 - Экран деталей расхода из чека:
   - магазин/место/адрес, позиции, НДС, фискальные поля.
 - Автокатегоризация расходов из чеков.
+- Экран настроек:
+  - тема (`Системная`, `Светлая`, `Темная`),
+  - редактирование бюджета (`сумма`, `валюта`, `начало месяца`),
+  - опции "Начать заново" (`Перенастроить бюджет`, `Начать чистый месяц`).
 - Локализация: русский и английский.
 
 ### Технологии
@@ -246,6 +264,7 @@ Recommended:
     - `Home`
     - `Expenses`
     - `Scanner`
+    - `Settings`
 - `Core/`
   - дизайн-система и общие утилиты форматирования.
 
@@ -293,7 +312,7 @@ flowchart TD
 
 #### Старт
 
-1. Открыть `/Users/artursitikov/Desktop/Family Helper/Family Helper.xcodeproj`
+1. Открыть `./Family Helper.xcodeproj`
 2. Выбрать схему `Family Helper`
 3. Запустить на симуляторе или устройстве
 
@@ -328,8 +347,10 @@ flowchart TD
 Запуск всех тестов:
 
 ```bash
-xcodebuild -scheme "Family Helper" -project "/Users/artursitikov/Desktop/Family Helper/Family Helper.xcodeproj" -destination "platform=iOS Simulator,name=iPhone 17" test
+xcodebuild -scheme "Family Helper" -project "./Family Helper.xcodeproj" -destination "platform=iOS Simulator,name=iPhone 16" test
 ```
+
+Примечание: если `iPhone 16` недоступен, подставьте любой симулятор, установленный в вашем Xcode.
 
 Покрытые сценарии:
 - расчеты дневного/месячного бюджета,
@@ -346,8 +367,13 @@ xcodebuild -scheme "Family Helper" -project "/Users/artursitikov/Desktop/Family 
 - хранить секреты только в локальной схеме,
 - или вынести в локальный `.xcconfig`/CI secrets.
 
+### Текущее ограничение (по состоянию на 23 февраля 2026)
+
+- В экране Settings в шите редактирования бюджета поля `валюта` и `начало месяца` меняются в UI-превью, но пока не сохраняются в хранилище. Сейчас сохраняется только сумма бюджета.
+
 ### Roadmap
 
 - OCR-сканирование полного текста чека, если QR отсутствует.
 - Улучшение нормализации merchant names и правил категоризации.
+- Сохранение изменений `валюты` и `начала месяца` из Settings.
 - Расширенная аналитика и import/export данных.
